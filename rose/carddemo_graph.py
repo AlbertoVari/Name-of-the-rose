@@ -139,7 +139,7 @@ def build_graph(index: dict, checkout: Path) -> dict:
                 if line.startswith("//*") or not line.startswith("//"):
                     continue
                 for match in DSN.finditer(line):
-                    value = match.group(1).strip("'\").")
+                    value = match.group(1).strip(chr(39) + chr(34) + ").")
                     if not value or "&" in value:
                         gaps.append({"path": path, "line": n, "reason": "symbolic-dataset-not-resolved"})
                         continue
