@@ -49,6 +49,10 @@ jobs:
         run: python -m rose validate --source .upstream
       - name: Detect generated artifact drift
         run: python -m rose build --source .upstream --output build --check
+      - name: Acquire and verify locked CardDemo source
+        run: python scripts/fetch_source.py --lock source-lock-carddemo.json --dest .carddemo
+      - name: Validate CardDemo ontology and deterministic exports
+        run: make carddemo-check CARDDEMO_SOURCE=.carddemo
 
   release:
     name: Publish v0.1.0 after validation

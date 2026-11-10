@@ -1,5 +1,15 @@
 # Architecture and evidence contract
 
+AWS CardDemo has an independent authored dataset at
+`model/carddemo/ontology.json`, its own `source-lock-carddemo.json`, adjacent
+standards crosswalk and four exports under `build/carddemo/`. The
+`rose.carddemo_model` command verifies original bytes, indexes fixed-format
+declarations, validates authored annotations and compares deterministic exports.
+It reuses the common semantic schema/exporter, while the candidate/posting/graph
+modules remain discovery tools. See [CardDemo ontology](carddemo-ontology.md)
+and [coverage/review](carddemo-review.md); the architecture below originally
+describes the VAULT-CBS path.
+
 The Name of the Rose is a developer tool, not a banking runtime. Deterministic
 Python extraction provides structural evidence; reviewed annotations assign
 meaning; Copilot agents explain and extend that meaning under explicit gates.

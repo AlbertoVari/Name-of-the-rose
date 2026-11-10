@@ -22,8 +22,8 @@ def verified_bytes(data: bytes, entry: dict) -> bytes:
     return data
 
 
-def acquire(destination: Path, checkout: Path | None = None) -> int:
-    lock = json.loads((ROOT / "source-lock.json").read_text())
+def acquire(destination: Path, checkout: Path | None = None, lock_path: Path | None = None) -> int:
+    lock = json.loads((lock_path or ROOT / "source-lock.json").read_text())
     destination = destination.resolve()
     if checkout is not None:
         checkout = checkout.resolve()
@@ -66,11 +66,13 @@ def acquire(destination: Path, checkout: Path | None = None) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dest", type=Path, default=ROOT / ".upstream")
+    parser.add_argument("--lock", type=Path, default=ROOT / "source-lock.json",
+                        help="source lock, e.g. source-lock-carddemo.json")
     parser.add_argument("--from-checkout", type=Path,
                         help="Use an existing local source checkout instead of the network")
     args = parser.parse_args()
     try:
-        return acquire(args.dest, args.from_checkout)
+        return acquire(args.dest, args.from_checkout, args.lock)
     except (OSError, ValueError, KeyError) as exc:
         print(f"Source acquisition failed: {exc}", file=sys.stderr)
         return 1

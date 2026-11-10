@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 # Explicit candidate selection, not automatically asserted business semantics.
@@ -23,7 +24,7 @@ SEEDS = (
 
 def candidate_model(index: dict) -> dict:
     source = index.get("source")
-    if not isinstance(source, dict) or not source.get("commit"):
+    if not isinstance(source, dict) or not isinstance(source.get("commit"), str) or not re.fullmatch(r"[0-9a-f]{40}", source["commit"]):
         raise ValueError("Expected CardDemo evidence index with a pinned source commit")
     if source.get("repository") != "aws-samples/aws-mainframe-modernization-carddemo":
         raise ValueError("Expected the AWS CardDemo evidence index")
@@ -115,3 +116,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -113,3 +113,18 @@ No local test result or model mapping establishes production readiness, legal
 compliance, regulator acceptance, complete banking accounting, or operational
 resilience. These are product boundaries, not claims that those properties were
 tested and failed.
+
+## CardDemo authored-model increment — 2026-11-10
+
+The original decision above concerns the VAULT-CBS v0.1.0 baseline. CardDemo
+now has a separately pinned, source-reviewed POC: 11 objects, 83 properties,
+15 links, 7 descriptive actions, 20 rules and six proposed standards mappings.
+All 101 selected base files are hash-verified; semantic coverage is narrower
+and explicit. Local validation passed 55 toolkit and 16 orchestration tests,
+source checks and deterministic export comparisons for both datasets.
+
+The [CardDemo review](carddemo-review.md) records findings, implemented fixes,
+scope and open gates. This increment was reviewed statically by Codex;
+bank-domain acceptance, runtime tests and live Copilot usability remain pending.
+It does not claim that the named Copilot agents ran or that a new release
+was published.

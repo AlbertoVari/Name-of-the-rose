@@ -9,9 +9,9 @@ There are two distinct analysis paths:
 | Source system | Available analysis | Evidence status |
 | --- | --- | --- |
 | [VAULT-CBS](https://github.com/NSEvent/cobol-banking-system) | Reviewed sample ontology, relationships, descriptive actions, rules, and source-to-model validation | Reviewed static annotations over 15 exact pinned files; not COBOL runtime verification |
-| [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo) | Fixed-format COBOL evidence indexing, proposed ontology candidates, transaction-posting statement observations, and COBOL/JCL dependency graph | Source-linked lexical observations and **unreviewed** candidates; not validated banking rules |
+| [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo) | Authored ontology with 11 objects, 83 properties, 15 links, 7 descriptive actions and 20 rules; source mappings, standards gaps and discovery tools | Static source review, 101 hash-locked base files and explicit coverage; bank-domain and runtime acceptance pending |
 
-The VAULT-CBS source is pinned at `03ea874c84b5c00b11b78c6ca1498ec1a9cb7bb4`. CardDemo commands inspect a **separate local Git checkout** and record its current commit; retain that commit for reproducibility.
+The VAULT-CBS source is pinned at `03ea874c84b5c00b11b78c6ca1498ec1a9cb7bb4`. The authored CardDemo model is independently pinned at `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` in `source-lock-carddemo.json`. Generic CardDemo discovery commands can inspect other clean Git checkouts; their output remains unreviewed.
 
 **Historical v0.1.0 POC baseline:** 12 objects, 98 properties, 16 links, 8 descriptive actions, 22 rules, 15 VAULT-CBS source files, and **five agent profiles at that release**. See the [v0.1.0 release](https://github.com/AlbertoVari/Name-of-the-rose/releases/tag/v0.1.0) and its [hosted validation run](https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/39421953635). The working repository now includes a sixth agent, Hegel, and the separately developed CardDemo modules. A live Copilot smoke test remains a separate delivery gate.
 
@@ -28,7 +28,7 @@ python3 -m rose query 'CTR'
 python3 -m rose query 'ACCT-AVAIL-BAL'
 ```
 
-These queries search **reviewed VAULT-CBS annotations only** and return pinned evidence links; they do not synthesize answers or search CardDemo. See the [demonstration](docs/demo.md).
+By default these queries search **reviewed VAULT-CBS annotations** and return pinned evidence links. Select the authored CardDemo model with `--model model/carddemo/ontology.json`. Queries search annotations; they do not synthesize answers. See the [VAULT-CBS demonstration](docs/demo.md).
 
 To reproduce VAULT-CBS source verification and deterministic artifacts:
 
@@ -47,7 +47,48 @@ python3 scripts/fetch_source.py --dest .upstream --from-checkout ../upstream
 
 The fetcher rejects source-hash drift. To intentionally regenerate exports after a reviewed model change, omit `--check`, inspect the diff, and rerun checks. The VAULT-CBS source is not bundled; the pinned upstream commit has no license file (see [NOTICE.md](NOTICE.md)).
 
-## AWS CardDemo: Python-only source analysis
+## AWS CardDemo ontology
+
+The authored model covers card accounts, cards, customer associations, transaction
+types/categories, category balances, disclosure rates and application users.
+It maps batch posting, rejects, interest, online entry, bill payment and login
+to actual source operations. All actions are descriptions.
+
+```sh
+# Search the authored model offline
+python3 -m rose query 'signed_balance' --model model/carddemo/ontology.json
+python3 -m rose query 'PayBill' --model model/carddemo/ontology.json
+
+# Acquire exact source bytes and reproduce the four committed exports
+python3 scripts/fetch_source.py --lock source-lock-carddemo.json --dest .carddemo
+make carddemo-check CARDDEMO_SOURCE=.carddemo
+```
+
+An existing checkout can be used by adding `--from-checkout ../aws-carddemo`
+to the fetch command. The fetcher verifies both SHA-256 and Git blob hashes.
+After an intentional annotation change, regenerate with
+`python3 -m rose.carddemo_model build --source .carddemo`, inspect the diff,
+then repeat `carddemo-check`.
+
+| Artifact | Purpose |
+| --- | --- |
+| `model/carddemo/ontology.json` | Authored objects, fields, links, actions, steps and rules |
+| `model/carddemo/standards-crosswalk.json` | Six proposed BIAN/ISO/SEPA/CBI/UIF/lineage/resilience alignments or gaps |
+| `build/carddemo/ontology.jsonld` | Semantic graph with pinned source evidence |
+| `build/carddemo/mappings.csv`, `mappings.md` | Source-to-assertion mappings and exact excerpt hashes |
+| `build/carddemo/coverage.json` | All 101 locked files, annotation scope and parser status |
+| `.github/prompts/rose-carddemo.prompt.md` | CardDemo-specific Copilot entry point using Peter |
+
+Read the [ontology and examples](docs/carddemo-ontology.md) and
+[repository review](docs/carddemo-review.md). The base source inventory has
+31 COBOL programs, 30 copybooks, 38 JCL files, README and LICENSE. Semantic
+annotations cover 11 copybooks, five programs and two jobs. Optional
+IMS/DB2/MQ extensions and other programs' rules require later review.
+One statement program is lexically unsupported and explicitly recorded.
+No COBOL/CICS execution, bank-domain acceptance or compliance certification
+is asserted.
+
+### CardDemo discovery tools
 
 From the Name-of-the-rose repository root, clone CardDemo **beside** this repository and run the four modules in sequence:
 
@@ -57,38 +98,38 @@ git clone https://github.com/aws-samples/aws-mainframe-modernization-carddemo.gi
 # 1. Fixed-format COBOL and copybook lexical evidence
 python3 -m rose.carddemo \
   --source ../aws-carddemo \
-  --output build/carddemo
+  --output build/carddemo-discovery
 
 # 2. Unreviewed candidate concepts based on selected copybooks
 python3 -m rose.carddemo_ontology \
-  --evidence build/carddemo/evidence.json \
-  --output build/carddemo/ontology-candidates.json
+  --evidence build/carddemo-discovery/evidence.json \
+  --output build/carddemo-discovery/ontology-candidates.json
 
 # 3. Exact statement observations in CBTRN02C transaction posting
 python3 -m rose.carddemo_posting \
   --source ../aws-carddemo \
-  --evidence build/carddemo/evidence.json \
-  --output build/carddemo/posting-observations.json
+  --evidence build/carddemo-discovery/evidence.json \
+  --output build/carddemo-discovery/posting-observations.json
 
 # 4. Static COBOL/COPY/CALL and JCL dependency graph
 python3 -m rose.carddemo_graph \
   --source ../aws-carddemo \
-  --evidence build/carddemo/evidence.json \
-  --output build/carddemo/graph
+  --evidence build/carddemo-discovery/evidence.json \
+  --output build/carddemo-discovery/graph
 ```
 
 Outputs include:
 
 | Output | What it contains |
 | --- | --- |
-| `build/carddemo/evidence.json`, `summary.csv` | Source-indexed programs, copybooks, references, hashes, and an inventory summary |
-| `build/carddemo/ontology-candidates.json` | Proposed Account, Card, account/card cross-reference, Customer, and transaction concepts with lexical field evidence and review gaps |
-| `build/carddemo/posting-observations.json` | Matches to specific lookup, credit-limit comparison, balance-update, and record-write statements; **not** proof of successful posting |
-| `build/carddemo/graph/graph.json`, `edges.csv`, `graph.dot` | Static source references among COBOL programs, copybooks, JCL steps, DD names, and literal dataset mentions |
+| `build/carddemo-discovery/evidence.json`, `summary.csv` | Source-indexed programs, copybooks, references, hashes, and an inventory summary |
+| `build/carddemo-discovery/ontology-candidates.json` | Proposed Account, Card, account/card cross-reference, Customer, and transaction concepts with lexical field evidence and review gaps |
+| `build/carddemo-discovery/posting-observations.json` | Matches to specific lookup, credit-limit comparison, balance-update, and record-write statements; **not** proof of successful posting |
+| `build/carddemo-discovery/graph/graph.json`, `edges.csv`, `graph.dot` | Static source references among COBOL programs, copybooks, JCL steps, DD names, and literal dataset mentions |
 
 See [CardDemo ingestion](docs/carddemo.md), [ontology candidates](docs/carddemo-ontology.md), [posting observations](docs/carddemo-posting.md), and [dependency graph](docs/carddemo-graph.md) for options, report details, and limitations.
 
-**Integrity and limitations:** The CardDemo index records the Git commit and original-byte hashes. Downstream posting and graph commands require the checkout to match the recorded commit and indexed source bytes. Fixed-format continuation statements are not fully reconstructed; affected files are marked partial. COPY expansion, CICS/SQL preprocessing, dynamic calls, complete JCL resolution, and end-to-end control-flow or runtime verification are not provided. The source-linked outputs must not be presented as reviewed banking business rules or as compliance findings.
+**Discovery integrity and limitations:** The index records the Git commit and original-byte hashes. Source directories with local changes or untracked files are rejected. Downstream posting and graph commands require the checkout to match the recorded commit and indexed source bytes. Fixed-format continuation statements are not fully reconstructed; affected files are marked partial. COPY expansion, CICS/SQL preprocessing, dynamic calls, complete JCL resolution, and runtime verification are not provided. Discovery candidates are not automatically promoted into the authored model.
 
 ## Six GitHub Copilot agent profiles
 
@@ -144,3 +185,4 @@ GitHub Actions runs configured regression, orchestration, and pinned-source chec
 For architectural and domain context, see [architecture](docs/architecture.md), [ontology](docs/ontology.md), [semiotics](docs/semiotics.md), and [Italian alignment](docs/compliance-italy.md). US CTR must not be conflated with Italian SOS or OGG; no ISO/CBI/SEPA schema conformance is claimed. See [release instructions](RELEASING.md), [release notes](CHANGELOG.md), and the [acceptance record](docs/acceptance.md) for release scope.
 
 **License:** MIT for original project materials; third-party rights remain separate.
+

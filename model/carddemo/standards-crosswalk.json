@@ -1,0 +1,175 @@
+{
+  "reviewed_on": "2026-11-10",
+  "jurisdiction": "Italy/EU target; US-oriented sample source",
+  "references": [
+    {
+      "id": "BIAN-CARD",
+      "title": "BIAN Credit Card capability",
+      "url": "https://bian.org/servicelandscape-13-0-0/object_23.html?object=47978",
+      "version_scope": "BIAN 13.0.0 capability page; conceptual scope only"
+    },
+    {
+      "id": "ISO-CARD",
+      "title": "ISO 20022 message definitions",
+      "url": "https://www.iso20022.org/iso-20022-message-definitions",
+      "version_scope": "Catalogue checked 2026-11-10; no message version selected or XSD validation performed"
+    },
+    {
+      "id": "EPC-SCT",
+      "title": "EPC SCT rulebook and implementation guidelines",
+      "url": "https://www.europeanpaymentscouncil.eu/what-we-do/epc-payment-schemes/sepa-credit-transfer-sct/sepa-credit-transfer-rulebook-and",
+      "version_scope": "Public rulebook landing page checked 2026-11-10; no implementation profile selected"
+    },
+    {
+      "id": "CBI",
+      "title": "CBI XML SEPA public release notice",
+      "url": "https://www.cbi-org.eu/News/Servizio-CBI-pubblicazione-nell-8217-area-8220-Prossime-Release-8221-della-versione-IPR-compliant-della-funzione-8220-Disposizioni-di-Pagamento-XML-SEPA-8220",
+      "version_scope": "Public notice checked 2026-11-10; restricted specifications not accessed"
+    },
+    {
+      "id": "UIF-SOS",
+      "title": "UIF suspicious transaction reporting",
+      "url": "https://uif.bancaditalia.it/adempimenti-operatori/segnalazioni-sos/",
+      "version_scope": "Public institutional guidance checked 2026-11-10; bank legal applicability not assessed"
+    },
+    {
+      "id": "DORA",
+      "title": "EBA DORA information",
+      "url": "https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act",
+      "version_scope": "Public institutional overview checked 2026-11-10; no conformity assessment"
+    },
+    {
+      "id": "PROV",
+      "title": "W3C PROV overview",
+      "url": "https://www.w3.org/TR/prov-overview/",
+      "version_scope": "W3C overview, 30 April 2013; conceptual lineage design, no PROV-O implementation claim"
+    }
+  ],
+  "mappings": [
+    {
+      "id": "CD-BIAN",
+      "target_concept": "BIAN Credit Card fulfillment",
+      "model_ids": [
+        "carddemo.Account",
+        "carddemo.Card",
+        "carddemo.Transaction",
+        "carddemo.action.PostBatch",
+        "carddemo.action.AccrueInterest",
+        "carddemo.action.PayBill"
+      ],
+      "reference_ids": [
+        "BIAN-CARD"
+      ],
+      "relation": "conceptual_alignment",
+      "status": "proposed",
+      "gap": "Source card-account, posting, interest and billing concepts overlap capability scope; no complete BIAN behavior qualifier, API or control-record mapping is implemented.",
+      "required_evidence": [
+        "Bank product classification and reviewed BIAN version",
+        "Operation and lifecycle mapping approved by a domain owner"
+      ]
+    },
+    {
+      "id": "CD-ISO",
+      "target_concept": "ISO 20022 card transaction families (caaa/cain)",
+      "model_ids": [
+        "carddemo.Transaction",
+        "carddemo.DailyTransaction",
+        "carddemo.Card"
+      ],
+      "reference_ids": [
+        "ISO-CARD"
+      ],
+      "relation": "conceptual_alignment",
+      "status": "proposed",
+      "gap": "Source amount, card, merchant and timestamps offer conceptual inputs only. Currency, party/agent roles, scheme code mappings, lifecycle and message identity remain unresolved.",
+      "required_evidence": [
+        "Selected message definition/version and full field mapping",
+        "Synthetic XSD-valid examples and scheme-specific validation",
+        "Currency, timezone, card-data handling and lifecycle evidence"
+      ]
+    },
+    {
+      "id": "CD-SEPA",
+      "target_concept": "SEPA/CBI payment initiation boundary",
+      "model_ids": [
+        "carddemo.action.PayBill",
+        "carddemo.Customer",
+        "carddemo.Transaction"
+      ],
+      "reference_ids": [
+        "EPC-SCT",
+        "CBI",
+        "ISO-CARD"
+      ],
+      "relation": "gap",
+      "status": "proposed",
+      "gap": "Local card-balance payment does not establish a credit transfer, debtor funding account, IBAN, mandate or external transmission. CUST-EFT-ACCOUNT-ID is not established as an IBAN.",
+      "required_evidence": [
+        "Bank-confirmed payment product and funding flow",
+        "Selected EPC/CBI profiles and versions",
+        "Validated messages, acknowledgements, returns and reconciliation"
+      ]
+    },
+    {
+      "id": "CD-UIF",
+      "target_concept": "Italian AML customer and transaction evidence inputs",
+      "model_ids": [
+        "carddemo.Customer",
+        "carddemo.CardholderReference",
+        "carddemo.Transaction"
+      ],
+      "reference_ids": [
+        "UIF-SOS"
+      ],
+      "relation": "gap",
+      "status": "proposed",
+      "gap": "No reviewed AML assessment, beneficial-owner model, SOS case workflow, filing or regulatory response is provided by this slice. SSN/FICO and a cardholder flag cannot be relabeled as Italian identity/KYC compliance.",
+      "required_evidence": [
+        "Bank-specific Italian customer/beneficial-owner model",
+        "Reviewed risk logic and case-decision provenance",
+        "Confidential SOS submission and response controls"
+      ]
+    },
+    {
+      "id": "CD-LINEAGE",
+      "target_concept": "Assertion and data lineage",
+      "model_ids": [
+        "carddemo.action.PostBatch",
+        "carddemo.action.AccrueInterest",
+        "carddemo.rule.posting_order"
+      ],
+      "reference_ids": [
+        "PROV"
+      ],
+      "relation": "conceptual_alignment",
+      "status": "proposed",
+      "gap": "Commit, file hashes and excerpt references trace annotations to source; they do not provide runtime record-level provenance or immutable audit logs.",
+      "required_evidence": [
+        "Runtime operation IDs and input/output record links",
+        "Authorized actor, time, decision and immutable audit retention evidence"
+      ]
+    },
+    {
+      "id": "CD-DORA",
+      "target_concept": "Operational resilience evidence",
+      "model_ids": [
+        "carddemo.action.PostBatch",
+        "carddemo.action.AccrueInterest",
+        "carddemo.action.PayBill",
+        "carddemo.rule.rewrite_failure",
+        "carddemo.rule.bill_write_failure"
+      ],
+      "reference_ids": [
+        "DORA"
+      ],
+      "relation": "gap",
+      "status": "proposed",
+      "gap": "Sequential writes and response branches do not establish atomic recovery, restartability or resilient operations. Source checks are engineering aids, not a DORA control assessment.",
+      "required_evidence": [
+        "Failure-injection and reconciliation tests",
+        "Batch restart/idempotency and concurrency tests",
+        "Bank-owned recovery, monitoring, incident and third-party controls"
+      ]
+    }
+  ]
+}

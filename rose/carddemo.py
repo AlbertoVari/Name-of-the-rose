@@ -105,6 +105,13 @@ def _commit(root: Path) -> str:
     sha = result.stdout.strip()
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("CardDemo checkout must be pinned to a Git commit")
+    status = subprocess.run(
+        ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all",
+         "--", "app/cbl", "app/cpy", "app/jcl"],
+        check=True, capture_output=True, text=True,
+    )
+    if status.stdout.strip():
+        raise ValueError("CardDemo source directories contain local changes or untracked files; use a clean pinned checkout")
     return sha
 
 
@@ -194,3 +201,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
