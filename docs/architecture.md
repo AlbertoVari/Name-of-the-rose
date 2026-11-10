@@ -10,6 +10,14 @@ modules remain discovery tools. See [CardDemo ontology](carddemo-ontology.md)
 and [coverage/review](carddemo-review.md); the architecture below originally
 describes the VAULT-CBS path.
 
+The separate `runtime/carddemo` harness executes unchanged pinned batch programs
+with GnuCOBOL on synthetic indexed/sequential files. Its I/O helper creates and
+reads test records; original programs calculate the banking effects. A linkage
+driver and marked CEE3ABD exit adapter isolate the non-mainframe boundary.
+Runtime evidence remains a separate dataset with source/compiler/case provenance,
+validated before it can support ontology annotations. See
+[the execution findings](carddemo-runtime.md).
+
 The Name of the Rose is a developer tool, not a banking runtime. Deterministic
 Python extraction provides structural evidence; reviewed annotations assign
 meaning; Copilot agents explain and extend that meaning under explicit gates.

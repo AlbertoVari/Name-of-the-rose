@@ -26,6 +26,29 @@ suite. Its evidence artifact includes compiler/version/build information,
 source/harness hashes, process output, return codes and record snapshots.
 An installed workflow alone is not execution evidence.
 
+## Observed execution
+
+[Run 42855601669](https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/42855601669)
+executed **20/20 passing characterization scenarios** on Ubuntu 24.04 with
+GnuCOBOL 3.1.2.0 and its BDB indexed-file backend. The exact tested toolkit
+commit, program/harness hashes, case results and original report digest are
+preserved in [the evidence summary](carddemo-runtime-evidence.json). The
+workflow's downloadable artifact contains the full report and process snapshots.
+
+| Observation | Actual synthetic result | Meaning |
+| --- | --- | --- |
+| Final-account interest | A 100.00 category balance at rate 12 produces a 1.00 system transaction, but account balance stays 100.00 and cycle totals stay unchanged | The apparent EOF update is not reached on ordinary completion |
+| Two-account interest | First account becomes 101.00 and cycles reset; final account stays 200.00 although a 2.00 transaction is emitted | Account-key changes update the previous account; final account is omitted |
+| Posting replay | Two runs of the same 25.00 daily transaction leave balance 150.00 and category balance 50.00, with one transaction in rebuilt output | The operation is not idempotent in this runtime; OUTPUT mode replaces prior transaction output |
+| Duplicate within one batch | Second 25.00 record fails at transaction WRITE; balance is already 150.00 and category balance 50.00, with one transaction | Earlier indexed writes survive this marked process-abort path; no atomic posting guarantee |
+| Pre-existing transaction output | Seeded transaction disappears when posting opens output; only the new transaction remains | OUTPUT initialization is materially different from appending to a transaction master |
+
+These are observed source defects/risks in the tested runtime, not successful
+banking controls. The corresponding ontology rules/actions were corrected.
+No fix has been applied to the upstream programs, and no IBM/VSAM parity claim
+is made. Fractional interest, default-rate lookup, rejection codes, signed
+amounts and empty-input behavior are also recorded in the evidence summary.
+
 ## Test boundary
 
 - Both upstream programs and their copybooks remain byte-for-byte unchanged.
@@ -52,9 +75,9 @@ There are 20 execution scenarios: 13 posting and seven interest cases.
 | Interest rates | Normal/default, fractional, zero, missing default | Rate selection, receiving-field precision and failure exit |
 | Interest boundaries | Empty input, final account, two accounts | Whether account balance/cycle updates occur at an account boundary and at EOF |
 
-The final-account and duplicate-replay cases deliberately test two risks from
-the source review. Their observed outcomes must be taken from an actual run,
-not inferred from the expected values in the case catalogue.
+Expected values characterize the pinned source, including defective behavior.
+Outcomes above come from the preserved execution report, not just the case
+catalogue. A future source fix must explicitly revise these expectations.
 
 ## Remaining gates
 

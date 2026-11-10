@@ -1,8 +1,17 @@
 {
   "annotation_review": {
-    "method": "Authored interpretations checked against unchanged source; no live agent or COBOL execution claimed",
+    "method": "Authored interpretations checked against unchanged source; selected batch behaviors characterized by compiled GnuCOBOL execution on synthetic files. No IBM/CICS or live-agent execution claimed.",
     "reviewed_on": "2026-11-10",
     "reviewer": "Codex static source review",
+    "runtime_characterization": {
+      "case_catalogue": "runtime/carddemo/run.py",
+      "evidence_guide": "docs/carddemo-runtime.md",
+      "evidence_summary": "docs/carddemo-runtime-evidence.json",
+      "executed_scenarios": 20,
+      "remaining": "IBM runtime parity, CICS, concurrency, crash recovery, live Copilot and bank acceptance",
+      "scope": "CBTRN02C and CBACT04C; synthetic GNU/Linux indexed/sequential files",
+      "workflow_run_url": "https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/42855601669"
+    },
     "status": "source-reviewed-poc; bank-domain acceptance pending"
   },
   "files": [

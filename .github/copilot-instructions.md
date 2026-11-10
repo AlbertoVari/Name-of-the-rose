@@ -16,6 +16,12 @@ transfer VAULT-CBS GL/CTR findings to CardDemo, or equate CardDemo Account with
 a current/deposit account. Query it with
 `python -m rose query TERM --model model/carddemo/ontology.json`.
 
+For CardDemo runtime questions, also read `docs/carddemo-runtime.md` and
+`docs/carddemo-runtime-evidence.json`. Selected unchanged batch programs were
+executed under GnuCOBOL on synthetic files. Preserve the observed final-account
+interest omission, OUTPUT reset, replay and partial-write findings. Do not
+generalize this evidence to IBM VSAM, CICS, crash recovery or live Copilot.
+
 - The VAULT-CBS source is `NSEvent/cobol-banking-system` at commit
   `03ea874c84b5c00b11b78c6ca1498ec1a9cb7bb4`. Keep the independent source checkout
   outside this repository. Do not copy upstream source into released artifacts.

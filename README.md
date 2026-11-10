@@ -85,8 +85,16 @@ Read the [ontology and examples](docs/carddemo-ontology.md) and
 annotations cover 11 copybooks, five programs and two jobs. Optional
 IMS/DB2/MQ extensions and other programs' rules require later review.
 One statement program is lexically unsupported and explicitly recorded.
-No COBOL/CICS execution, bank-domain acceptance or compliance certification
-is asserted.
+[Compiled GnuCOBOL characterization](docs/carddemo-runtime.md) now covers
+20 synthetic scenarios over the unchanged posting and interest programs.
+It exposed omitted final-account interest updates and non-idempotent/partial
+posting behavior; those findings are reflected in the model. IBM VSAM/CICS
+parity, bank-domain acceptance and compliance certification remain open.
+
+With GnuCOBOL installed, run `make carddemo-runtime CARDDEMO_SOURCE=.carddemo`
+using a new or empty `.runtime-carddemo` directory. Keep the generated report
+and logs as execution evidence; passing characterization tests can document
+source defects.
 
 ### CardDemo discovery tools
 

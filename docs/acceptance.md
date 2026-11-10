@@ -128,3 +128,23 @@ scope and open gates. This increment was reviewed statically by Codex;
 bank-domain acceptance, runtime tests and live Copilot usability remain pending.
 It does not claim that the named Copilot agents ran or that a new release
 was published.
+
+## CardDemo batch characterization — 2026-11-10
+
+The [executed GnuCOBOL suite](carddemo-runtime.md) now supplies 20 passing
+characterization scenarios over the unchanged posting/interest programs.
+The [evidence summary](carddemo-runtime-evidence.json) records the exact tested
+commit, original-source hashes, compiler/BDB backend and record observations.
+Local tooling checks now total 58 toolkit plus 16 orchestration/configuration
+tests. Model validation also rejects stale runtime pins, program hashes and
+case references.
+
+This partially closes the earlier runtime gate for the specified GNU/Linux
+batch subset. It exposes defects rather than approving the application:
+ordinary EOF omits final-account interest updates; posting OUTPUT resets prior
+transaction output; replay reapplies balances; duplicate IDs within one batch
+can leave earlier balance writes in place. The ontology and exports now record
+these interpretations. No upstream banking code was changed.
+
+IBM VSAM/CICS parity, crash recovery, concurrency, account-rewrite fault
+injection, live Copilot and bank-domain/compliance acceptance remain open.

@@ -2,6 +2,12 @@
 
 ## Unreleased — authored AWS CardDemo ontology
 
+- Execute 20 GnuCOBOL scenarios against unchanged CardDemo posting/interest
+  programs; preserve source/compiler/process/snapshot evidence in CI.
+- Correct ontology interpretations for omitted final-account interest updates,
+  transaction OUTPUT reset, replay balance effects and late duplicate-write
+  partial persistence. No upstream financial logic is rewritten.
+
 - Add a separately pinned model: 11 objects, 83 properties, 15 links,
   7 descriptive actions and 20 source-reviewed rules, with six proposed
   institutional alignments/gaps and explicit acceptance boundaries.

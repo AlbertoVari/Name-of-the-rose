@@ -205,6 +205,8 @@ def main(argv=None):
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--cobc", default="cobc")
     args = parser.parse_args(argv)
+    if args.report.exists():
+        parser.error("Report already exists; preserve previous evidence and choose a new path")
     report = {"kind": "executed-gnucobol-carddemo-batch-characterization", "schema_version": "1.0",
               "generated_at": datetime.now(timezone.utc).isoformat(), "cases": [],
               "status": "failed", "limitations": [
