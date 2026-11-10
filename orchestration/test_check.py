@@ -158,15 +158,15 @@ def frontmatter(path):
 
 
 class CopilotConfigurationTests(unittest.TestCase):
-    def test_five_profiles_have_expected_capability_boundaries(self):
+    def test_six_profiles_preserve_delegation_and_read_only_boundaries(self):
         paths = list((ROOT / ".github/agents").glob("*.agent.md"))
-        self.assertEqual({"umberto", "peter", "satya", "boris", "eric"}, {p.name.split(".")[0] for p in paths})
+        self.assertEqual({"umberto", "peter", "satya", "boris", "eric", "hegel"}, {p.name.split(".")[0] for p in paths})
         for path in paths:
             fields = {key: value.strip() for key, value in frontmatter(path).items()}
             self.assertTrue(fields["description"])
             tools = set(re.findall(r"[A-Za-z-]+", fields["tools"]))
             self.assertNotIn("*", fields["tools"])
-            if fields["name"] in {"Umberto", "Peter", "Eric"}:
+            if fields["name"] in {"Umberto", "Peter", "Eric", "Hegel"}:
                 self.assertEqual({"read", "search"}, tools)
             if fields["name"] == "Satya":
                 self.assertIn("agent", tools)
