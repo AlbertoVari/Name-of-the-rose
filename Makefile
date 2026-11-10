@@ -2,7 +2,7 @@ PYTHON ?= python3
 SOURCE ?= .upstream
 CARDDEMO_SOURCE ?= .carddemo
 
-.PHONY: test validate build check demo carddemo-check
+.PHONY: test validate build check demo carddemo-check carddemo-runtime
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) -m unittest discover -s orchestration -p 'test_*.py' -v
@@ -25,3 +25,6 @@ demo:
 carddemo-check:
 	$(PYTHON) -m rose.carddemo_model validate --source $(CARDDEMO_SOURCE)
 	$(PYTHON) -m rose.carddemo_model build --source $(CARDDEMO_SOURCE) --output build/carddemo --check
+
+carddemo-runtime:
+	$(PYTHON) runtime/carddemo/run.py --source $(CARDDEMO_SOURCE) --work .runtime-carddemo --report .runtime-carddemo/report.json

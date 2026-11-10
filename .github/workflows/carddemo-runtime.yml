@@ -1,0 +1,44 @@
+name: CardDemo GnuCOBOL batch characterization
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gnucobol-batch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out semantic toolkit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install GnuCOBOL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gnucobol3
+          cobc --version
+          cobc --info
+      - name: Acquire exact locked CardDemo source
+        run: python scripts/fetch_source.py --lock source-lock-carddemo.json --dest .carddemo
+      - name: Execute original batch programs with synthetic fixtures
+        run: python runtime/carddemo/run.py --source .carddemo --work .runtime-carddemo --report .runtime-carddemo/report.json
+      - name: Preserve runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carddemo-gnucobol-runtime-evidence
+          path: |
+            .runtime-carddemo/report.json
+            .runtime-carddemo/*/*.log
+            .runtime-carddemo/*/snapshot.txt
+          include-hidden-files: true
+          if-no-files-found: warn
