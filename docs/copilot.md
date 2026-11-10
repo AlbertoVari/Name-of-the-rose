@@ -129,6 +129,9 @@ python -m rose query 'credit_limit' --model model/carddemo/ontology.json
 ```
 
 The authored model has `carddemo.*` IDs. Discovery candidates remain unreviewed.
+For batch runtime questions, use the [execution report guide](carddemo-runtime.md)
+and its preserved evidence. Twenty scenarios executed under GnuCOBOL; they
+include known source defects and do not prove IBM/CICS behavior.
 Read [ontology scope](carddemo-ontology.md) and [review gates](carddemo-review.md)
 before treating an answer as accepted. This prompt has configuration checks;
 no live Copilot execution is asserted for the CardDemo increment.

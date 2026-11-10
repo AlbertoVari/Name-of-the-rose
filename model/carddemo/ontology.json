@@ -9,7 +9,16 @@
     "reviewed_on": "2026-11-10",
     "reviewer": "Codex static source review",
     "status": "source-reviewed-poc; bank-domain acceptance pending",
-    "method": "Authored interpretations checked against unchanged source; no live agent or COBOL execution claimed"
+    "method": "Authored interpretations checked against unchanged source; selected batch behaviors characterized by compiled GnuCOBOL execution on synthetic files. No IBM/CICS or live-agent execution claimed.",
+    "runtime_characterization": {
+      "scope": "CBTRN02C and CBACT04C; synthetic GNU/Linux indexed/sequential files",
+      "case_catalogue": "runtime/carddemo/run.py",
+      "evidence_guide": "docs/carddemo-runtime.md",
+      "remaining": "IBM runtime parity, CICS, concurrency, crash recovery, live Copilot and bank acceptance",
+      "evidence_summary": "docs/carddemo-runtime-evidence.json",
+      "executed_scenarios": 20,
+      "workflow_run_url": "https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/42855601669"
+    }
   },
   "objects": [
     {
@@ -2215,6 +2224,18 @@
       "epistemic_status": "observed",
       "steps": [
         {
+          "operation": "Open transaction output in OUTPUT mode before processing daily input",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 254,
+              "end_line": 270,
+              "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270"
+            }
+          ]
+        },
+        {
           "operation": "Copy daily record fields",
           "evidence": [
             {
@@ -2271,6 +2292,13 @@
         }
       ],
       "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 254,
+          "end_line": 270,
+          "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270"
+        },
         {
           "path": "app/cbl/CBTRN02C.cbl",
           "start_line": 424,
@@ -2340,7 +2368,7 @@
     {
       "id": "carddemo.action.AccrueInterest",
       "label": "Calculate and record monthly interest",
-      "description": "Read rate for category balance, calculate amount, emit system transaction, and update account at the source-defined boundaries.",
+      "description": "Select rates, calculate category interest and emit system transactions. Prior-account updates occur on account-key changes; ordinary EOF leaves the final account unapplied in characterized GnuCOBOL execution.",
       "inputs": [
         "carddemo.Account",
         "carddemo.CategoryBalance",
@@ -2393,7 +2421,7 @@
           ]
         },
         {
-          "operation": "Update account/reset cycles at boundary or EOF",
+          "operation": "Update the prior account on account-key change; the apparent EOF branch is not reached on ordinary EOF",
           "evidence": [
             {
               "path": "app/cbl/CBACT04C.cbl",
@@ -2677,7 +2705,8 @@
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L370-L393"
         }
       ],
-      "failure_code": "100"
+      "failure_code": "100",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.account_missing",
@@ -2693,7 +2722,8 @@
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L394-L401"
         }
       ],
-      "failure_code": "101"
+      "failure_code": "101",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.credit_limit",
@@ -2710,7 +2740,8 @@
         }
       ],
       "expression": "ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT <= ACCT-CREDIT-LIMIT",
-      "failure_code": "102"
+      "failure_code": "102",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.expiry",
@@ -2726,7 +2757,8 @@
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L407-L422"
         }
       ],
-      "failure_code": "103"
+      "failure_code": "103",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.copy_transaction",
@@ -2763,7 +2795,8 @@
           "excerpt_sha256": "fe33c75d8c2b2f859ec36c7f0fcaf616b245b327450727d8804659412442875d",
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L526-L528"
         }
-      ]
+      ],
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.signed_balance",
@@ -2779,14 +2812,22 @@
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L545-L554"
         }
       ],
-      "expression": "current_balance += amount; if amount >= 0: cycle_credit += amount; else: cycle_debit += amount"
+      "expression": "current_balance += amount; if amount >= 0: cycle_credit += amount; else: cycle_debit += amount",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "id": "carddemo.rule.posting_order",
       "label": "Category then account then transaction",
-      "description": "The posting paragraph performs category update, account update, then transaction write in that order. These sequential statements do not establish all-or-nothing persistence.",
+      "description": "Before reading daily input, CBTRN02C opens TRANSACT-FILE in OUTPUT mode. The posting paragraph then performs category update, account update and transaction write. GnuCOBOL characterization shows that a rerun initializes transaction output and reapplies balance additions; a duplicate ID within one batch fails at the transaction write after preceding balance updates persist. These findings do not establish IBM VSAM behavior, atomic recovery or idempotency.",
       "epistemic_status": "observed",
       "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 254,
+          "end_line": 270,
+          "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270"
+        },
         {
           "path": "app/cbl/CBTRN02C.cbl",
           "start_line": 424,
@@ -2794,6 +2835,11 @@
           "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L424-L444"
         }
+      ],
+      "runtime_case_ids": [
+        "posting-replay-reapplies",
+        "posting-duplicate-in-batch-partial-writes",
+        "posting-replaces-existing-output"
       ]
     },
     {
@@ -2854,6 +2900,10 @@
           "excerpt_sha256": "f3f76a5694a8ec481aff4fc5e706dadfd661f653e0c61212d1691392aa389f58",
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L415-L459"
         }
+      ],
+      "runtime_case_ids": [
+        "interest-default-rate",
+        "interest-missing-default-rate"
       ]
     },
     {
@@ -2877,7 +2927,12 @@
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L462-L468"
         }
       ],
-      "expression": "WS-MONTHLY-INT = (TRAN-CAT-BAL * DIS-INT-RATE) / 1200"
+      "expression": "WS-MONTHLY-INT = (TRAN-CAT-BAL * DIS-INT-RATE) / 1200",
+      "runtime_case_ids": [
+        "interest-final-account-not-updated",
+        "interest-fraction-truncation",
+        "interest-zero-rate"
+      ]
     },
     {
       "id": "carddemo.rule.interest_output",
@@ -2904,7 +2959,7 @@
     {
       "id": "carddemo.rule.interest_account",
       "label": "Interest account update and cycle reset",
-      "description": "1050-UPDATE-ACCOUNT adds accumulated interest to current balance, zeros both cycle accumulators and rewrites the account. Its calls occur at account boundaries and in the EOF branch; exactly-once processing and restart safety are unverified.",
+      "description": "1050-UPDATE-ACCOUNT adds accumulated interest, zeros both cycle accumulators and rewrites the account. It is called when a different account key is read. The apparent EOF call is in the ELSE of IF END-OF-FILE = 'N' inside PERFORM UNTIL END-OF-FILE = 'Y'; on ordinary EOF the loop exits before that ELSE executes. GnuCOBOL characterization confirms that the final account remains unchanged although its system transaction is written. This is a source defect, not successful accrual completion.",
       "epistemic_status": "observed",
       "evidence": [
         {
@@ -2921,6 +2976,11 @@
           "excerpt_sha256": "ae89b5ec853e833ac15a6b2b989981a7af6f5a6d974b5170b21c03bda43b6eb7",
           "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L350-L369"
         }
+      ],
+      "runtime_case_ids": [
+        "interest-final-account-not-updated",
+        "interest-account-boundary-only",
+        "interest-empty-input"
       ]
     },
     {

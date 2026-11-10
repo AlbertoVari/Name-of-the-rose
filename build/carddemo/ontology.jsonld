@@ -1632,7 +1632,7 @@
     {
       "@id": "urn:rose:carddemo.action.AccrueInterest",
       "@type": "rose:ActionType",
-      "description": "Read rate for category balance, calculate amount, emit system transaction, and update account at the source-defined boundaries.",
+      "description": "Select rates, calculate category interest and emit system transactions. Prior-account updates occur on account-key changes; ordinary EOF leaves the final account unapplied in characterized GnuCOBOL execution.",
       "epistemic_status": "observed",
       "evidence": [
         {
@@ -1754,7 +1754,7 @@
               "start_line": 350
             }
           ],
-          "operation": "Update account/reset cycles at boundary or EOF"
+          "operation": "Update the prior account on account-key change; the apparent EOF branch is not reached on ordinary EOF"
         }
       ]
     },
@@ -1995,6 +1995,13 @@
       "epistemic_status": "observed",
       "evidence": [
         {
+          "end_line": 270,
+          "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+          "path": "app/cbl/CBTRN02C.cbl",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270",
+          "start_line": 254
+        },
+        {
           "end_line": 444,
           "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
           "path": "app/cbl/CBTRN02C.cbl",
@@ -2057,6 +2064,18 @@
         }
       ],
       "steps": [
+        {
+          "evidence": [
+            {
+              "end_line": 270,
+              "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+              "path": "app/cbl/CBTRN02C.cbl",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270",
+              "start_line": 254
+            }
+          ],
+          "operation": "Open transaction output in OUTPUT mode before processing daily input"
+        },
         {
           "evidence": [
             {
@@ -2846,7 +2865,8 @@
         }
       ],
       "failure_code": "101",
-      "label": "Missing account"
+      "label": "Missing account",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "@id": "urn:rose:carddemo.rule.bill_payment",
@@ -2908,7 +2928,8 @@
           "start_line": 526
         }
       ],
-      "label": "Create or add to category balance"
+      "label": "Create or add to category balance",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "@id": "urn:rose:carddemo.rule.copy_transaction",
@@ -2942,7 +2963,8 @@
       ],
       "expression": "ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT <= ACCT-CREDIT-LIMIT",
       "failure_code": "102",
-      "label": "Cycle-based limit comparison"
+      "label": "Cycle-based limit comparison",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "@id": "urn:rose:carddemo.rule.expiry",
@@ -2959,7 +2981,8 @@
         }
       ],
       "failure_code": "103",
-      "label": "Expiry comparison and reason overwrite"
+      "label": "Expiry comparison and reason overwrite",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "@id": "urn:rose:carddemo.rule.fees_stub",
@@ -2980,7 +3003,7 @@
     {
       "@id": "urn:rose:carddemo.rule.interest_account",
       "@type": "rose:BusinessRule",
-      "description": "1050-UPDATE-ACCOUNT adds accumulated interest to current balance, zeros both cycle accumulators and rewrites the account. Its calls occur at account boundaries and in the EOF branch; exactly-once processing and restart safety are unverified.",
+      "description": "1050-UPDATE-ACCOUNT adds accumulated interest, zeros both cycle accumulators and rewrites the account. It is called when a different account key is read. The apparent EOF call is in the ELSE of IF END-OF-FILE = 'N' inside PERFORM UNTIL END-OF-FILE = 'Y'; on ordinary EOF the loop exits before that ELSE executes. GnuCOBOL characterization confirms that the final account remains unchanged although its system transaction is written. This is a source defect, not successful accrual completion.",
       "epistemic_status": "observed",
       "evidence": [
         {
@@ -2998,7 +3021,12 @@
           "start_line": 350
         }
       ],
-      "label": "Interest account update and cycle reset"
+      "label": "Interest account update and cycle reset",
+      "runtime_case_ids": [
+        "interest-final-account-not-updated",
+        "interest-account-boundary-only",
+        "interest-empty-input"
+      ]
     },
     {
       "@id": "urn:rose:carddemo.rule.interest_output",
@@ -3061,7 +3089,12 @@
         }
       ],
       "expression": "WS-MONTHLY-INT = (TRAN-CAT-BAL * DIS-INT-RATE) / 1200",
-      "label": "Monthly interest expression"
+      "label": "Monthly interest expression",
+      "runtime_case_ids": [
+        "interest-final-account-not-updated",
+        "interest-fraction-truncation",
+        "interest-zero-rate"
+      ]
     },
     {
       "@id": "urn:rose:carddemo.rule.online_entry",
@@ -3105,9 +3138,16 @@
     {
       "@id": "urn:rose:carddemo.rule.posting_order",
       "@type": "rose:BusinessRule",
-      "description": "The posting paragraph performs category update, account update, then transaction write in that order. These sequential statements do not establish all-or-nothing persistence.",
+      "description": "Before reading daily input, CBTRN02C opens TRANSACT-FILE in OUTPUT mode. The posting paragraph then performs category update, account update and transaction write. GnuCOBOL characterization shows that a rerun initializes transaction output and reapplies balance additions; a duplicate ID within one batch fails at the transaction write after preceding balance updates persist. These findings do not establish IBM VSAM behavior, atomic recovery or idempotency.",
       "epistemic_status": "observed",
       "evidence": [
+        {
+          "end_line": 270,
+          "excerpt_sha256": "86b785f36aca23fba54c35106cf01170a961ba490fbf3fa88025ffc5fe0c9d91",
+          "path": "app/cbl/CBTRN02C.cbl",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L254-L270",
+          "start_line": 254
+        },
         {
           "end_line": 444,
           "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
@@ -3116,7 +3156,12 @@
           "start_line": 424
         }
       ],
-      "label": "Category then account then transaction"
+      "label": "Category then account then transaction",
+      "runtime_case_ids": [
+        "posting-replay-reapplies",
+        "posting-duplicate-in-batch-partial-writes",
+        "posting-replaces-existing-output"
+      ]
     },
     {
       "@id": "urn:rose:carddemo.rule.rate_fallback",
@@ -3139,7 +3184,11 @@
           "start_line": 415
         }
       ],
-      "label": "Missing disclosure rate uses DEFAULT group"
+      "label": "Missing disclosure rate uses DEFAULT group",
+      "runtime_case_ids": [
+        "interest-default-rate",
+        "interest-missing-default-rate"
+      ]
     },
     {
       "@id": "urn:rose:carddemo.rule.reject_record",
@@ -3196,7 +3245,8 @@
         }
       ],
       "expression": "current_balance += amount; if amount >= 0: cycle_credit += amount; else: cycle_debit += amount",
-      "label": "Signed account and cycle additions"
+      "label": "Signed account and cycle additions",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     },
     {
       "@id": "urn:rose:carddemo.rule.xref_missing",
@@ -3213,7 +3263,8 @@
         }
       ],
       "failure_code": "100",
-      "label": "Missing card cross-reference"
+      "label": "Missing card cross-reference",
+      "runtime_evidence_scope": "Selected synthetic scenarios under GnuCOBOL; see docs/carddemo-runtime.md"
     }
   ],
   "@id": "urn:rose:model:59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",

@@ -6,8 +6,9 @@ into a source-traceable semantic model: **11 objects, 83 properties, 15 links,
 `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` in
 [`source-lock-carddemo.json`](../source-lock-carddemo.json).
 
-This is a static source review by Codex. Bank-domain acceptance, live Copilot
-execution and COBOL/CICS runtime tests are pending. The earlier candidate
+This is a source review by Codex, supplemented by
+[20 executed GnuCOBOL batch scenarios](carddemo-runtime.md).
+Bank-domain acceptance, live Copilot and IBM VSAM/CICS validation are pending. The earlier candidate
 generator remains a separate discovery tool; it does not populate this model.
 
 ## Reproduce and query
@@ -76,9 +77,9 @@ Empty outputs mean no output object type in this bounded catalogue, not no I/O.
 | Action | Source | Guard and sequence | Material limit |
 | --- | --- | --- | --- |
 | `ValidateDaily` | CBTRN02C | Card lookup → account lookup → limit and expiry comparisons | Text-date comparison, explicit rejection codes |
-| `PostBatch` | CBTRN02C / POSTTRAN | Reason zero → copy daily fields → category update → account update → transaction write | Sequential writes do not prove atomicity |
+| `PostBatch` | CBTRN02C / POSTTRAN | Open transaction OUTPUT; reason zero → copy fields → category update → account update → transaction write | Replay reapplies balances; in-batch duplicates can leave partial writes under GnuCOBOL |
 | `RejectDaily` | CBTRN02C | Nonzero reason → input plus validation trailer → reject output | Rejection record layout is outside the object catalogue |
-| `AccrueInterest` | CBACT04C / INTCALC | Rate lookup/fallback → monthly expression → system transaction; account update at boundary/EOF | Output is SYSTRAN generation; runtime/restart behavior untested |
+| `AccrueInterest` | CBACT04C / INTCALC | Rate lookup/fallback → monthly expression → system transaction; previous-account update on key change | Ordinary EOF omits the final account update in characterized execution |
 | `AddOnline` | COTRN02C | Last ID plus one → screen-field copy → CICS WRITE | No batch posting call established in the reviewed routine |
 | `PayBill` | COBIL00C | Positive balance and confirmation → write full-balance payment → subtract → account rewrite | Local card-account action; external funding/SEPA absent from this slice |
 | `Authenticate` | COSGN00C | User read → password field comparison → menu routing | No Customer association or production authentication certification |
@@ -100,6 +101,12 @@ Empty outputs mean no output object type in this bounded catalogue, not no I/O.
   the paragraph and JCL naming. No APR/day-count or rounding conformance follows.
 - INTCALC binds `TRANSACT` to `SYSTRAN(+1)`; this is a separate system-transaction
   output, not proof that the online transaction master was updated.
+- The apparent interest EOF update is inside a loop that exits on EOF, so it
+  does not run on ordinary completion. Characterization writes interest
+  transactions while leaving the final account balance/cycles unchanged.
+- Batch posting opens the transaction file in OUTPUT mode. Characterization
+  replaces prior output on each run, reapplies balances on replay and leaves
+  balance additions in place after a duplicate within the same batch fails.
 - Confirmed bill payment copies balance to transaction amount and subtracts it.
   The write-response handler returns to a caller that has no immediate new error
   guard before subtraction. A success message is not commit evidence.

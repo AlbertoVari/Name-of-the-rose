@@ -89,7 +89,7 @@ The authored base-model POC and deterministic checks are implemented; see
 | ID | Priority | Next increment | Acceptance evidence |
 | --- | --- | --- | --- |
 | CD-01 | P1 | Validate signs, payment funding, rate units and lifecycle with a bank-domain owner | Reviewed annotations and source/runtime comparisons |
-| CD-02 | P1 | Characterize failed writes, ID concurrency, interest EOF/empty inputs and restart behavior | Executed COBOL/CICS tests and reconciliation traces |
+| CD-02 | P1 | Extend the completed 20-scenario GnuCOBOL batch characterization to CICS, concurrency, injected account writes and crash/restart behavior | IBM/runtime comparisons, fault-injection and reconciliation traces; current batch findings in docs/carddemo-runtime.md |
 | CD-03 | P1 | Run the CardDemo Copilot prompt in an actual host | Recorded host/version, prompt, answer and evidence-link review |
 | CD-04 | P2 | Extend semantics into inventory-only statement/reporting and administration programs | New authored annotations and source/field/flow checks |
 | CD-05 | P2 | Support continued literals and optional IMS/DB2/MQ extension modelling | Parser fixtures, exact extension pins and domain review |

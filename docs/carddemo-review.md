@@ -4,6 +4,12 @@ Review date: **2026-11-10**. Repository baseline:
 [`0111d471d7d4407cef40fdc8a57739d57f17c448`](https://github.com/AlbertoVari/Name-of-the-rose/commit/0111d471d7d4407cef40fdc8a57739d57f17c448).
 AWS source pin: `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e`.
 
+The static baseline below is supplemented by
+[executed GnuCOBOL batch characterization](carddemo-runtime.md). Twenty
+scenarios now document the selected batch behavior and reveal EOF/output/
+replay/partial-write defects. Remaining runtime gates concern IBM/CICS parity,
+concurrency, injected account-write failures and crash recovery.
+
 The review inspected the repository tree, ingestion/model/posting/graph modules,
 tests, agent routing, workflow and documentation. CardDemo source was acquired
 separately and checked against upstream Git blobs; raw source and instance data

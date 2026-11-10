@@ -1,0 +1,697 @@
+{
+  "kind": "observed-gnucobol-carddemo-characterization-summary",
+  "schema_version": "1.0",
+  "source": {
+    "repository": "aws-samples/aws-mainframe-modernization-carddemo",
+    "commit": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"
+  },
+  "toolkit_commit": "8c47b0426bef478d7db85f67c55e1acf638a502e",
+  "workflow_run_url": "https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/42855601669",
+  "artifact_url": "https://github.com/AlbertoVari/Name-of-the-rose/actions/runs/42855601669/artifacts/13782561756",
+  "original_report_sha256": "85223cbd153c21780f3f55607b806bee35f8a40da36fccfdb64e40dd8fe30694",
+  "generated_at": "2026-11-10T16:33:29.043345+00:00",
+  "status": "passed",
+  "passed": 20,
+  "total": 20,
+  "verified_source_files": 101,
+  "compiler": "cobc (GnuCOBOL) 3.1.2.0",
+  "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+  "indexed_backend": "BDB",
+  "sequential_backend": "built-in",
+  "tested_program_hashes": {
+    "app/cbl/CBTRN02C.cbl": {
+      "sha256": "708f3cadc555acab63f11e2f3238f5372ac7180e6b01197bf960d96bf0d2e83f",
+      "git_blob_sha": "ee606affbec764cb9c428a6cd43880d2072ffce3"
+    },
+    "app/cbl/CBACT04C.cbl": {
+      "sha256": "5084bb8b0c9a0f0199f737487ae1863f12e43cabbdc459a62b6b67bedc683cc4",
+      "git_blob_sha": "1da48c0015ca11995d2c02d8ece3fcbc63b84ec1"
+    }
+  },
+  "harness_hashes": {
+    "abend.cob": "06c0967bd60285689d04bb96d68261a8032c8895b772b8de93d656bc44a867e6",
+    "interest-driver.cob": "2c310a3c90b1e13453150406a5fe41e5a22d579fa15342fbb8b0014a4363cc4a",
+    "io.cob": "1a2462ec00f3828b6641b43ac96106c55cf6ce9ef2b1ec0d5dbd3bd1f84b2df8",
+    "run.py": "760eca8d3d04b46ec687e512a51354d687180228aa21e26bcdeeba75a3a1659c"
+  },
+  "limitations": [
+    "GNU/Linux GnuCOBOL indexed/sequential file behavior, not IBM VSAM, CICS or z/OS execution.",
+    "Original CBTRN02C/CBACT04C and copybook bytes are unchanged and verified against the source lock.",
+    "Authored I/O fixture helper and linkage driver; CEE3ABD is replaced only by a marked process-exit adapter.",
+    "No concurrent access, account-rewrite fault injection, crash recovery, live Copilot or bank compliance acceptance tested.",
+    "Known source defects are characterization expectations, not successful banking controls."
+  ],
+  "cases": [
+    {
+      "id": "posting-positive",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.signed_balance",
+        "carddemo.rule.category_update"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "125.00",
+            "cycle_credit": "45.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "25.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-negative",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.signed_balance"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "75.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-35.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "-25.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "-25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "-25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-zero",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.signed_balance"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "0.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "0.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "0.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-existing-category",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.category_update"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "125.00",
+            "cycle_credit": "45.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "32.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-limit-equality",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.credit_limit"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "125.00",
+            "cycle_credit": "45.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "25.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-over-limit",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.credit_limit",
+        "carddemo.rule.reject_record"
+      ],
+      "observed_return_codes": [
+        4
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [
+          102
+        ],
+        "amounts": []
+      }
+    },
+    {
+      "id": "posting-expiry-overwrites-limit",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.expiry"
+      ],
+      "observed_return_codes": [
+        4
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [
+          103
+        ],
+        "amounts": []
+      }
+    },
+    {
+      "id": "posting-missing-xref",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.xref_missing"
+      ],
+      "observed_return_codes": [
+        4
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [
+          100
+        ],
+        "amounts": []
+      }
+    },
+    {
+      "id": "posting-missing-account",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.account_missing"
+      ],
+      "observed_return_codes": [
+        4
+      ],
+      "observed": {
+        "accounts": {},
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [
+          101
+        ],
+        "amounts": []
+      }
+    },
+    {
+      "id": "posting-empty-input",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.posting_gate"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [],
+        "amounts": []
+      }
+    },
+    {
+      "id": "posting-replay-reapplies",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.posting_order",
+        "carddemo.rule.signed_balance"
+      ],
+      "observed_return_codes": [
+        0,
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "150.00",
+            "cycle_credit": "70.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "50.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-duplicate-in-batch-partial-writes",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.posting_order",
+        "carddemo.rule.signed_balance"
+      ],
+      "observed_return_codes": [
+        12
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "150.00",
+            "cycle_credit": "70.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "50.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "posting-replaces-existing-output",
+      "program": "posting",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.posting_order"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "125.00",
+            "cycle_credit": "45.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "25.00"
+        },
+        "transactions": [
+          {
+            "id": "0000000000000001",
+            "amount": "25.00",
+            "type": "01",
+            "category": "0001",
+            "source": "ROSE TEST"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "25.00"
+        ]
+      }
+    },
+    {
+      "id": "interest-final-account-not-updated",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.monthly_interest",
+        "carddemo.rule.interest_account",
+        "carddemo.rule.interest_output"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.00"
+        },
+        "transactions": [
+          {
+            "id": "2026111000000001",
+            "amount": "1.00",
+            "type": "01",
+            "category": "0005",
+            "source": "System"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "1.00"
+        ]
+      }
+    },
+    {
+      "id": "interest-default-rate",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.rate_fallback"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.00"
+        },
+        "transactions": [
+          {
+            "id": "2026111000000001",
+            "amount": "1.00",
+            "type": "01",
+            "category": "0005",
+            "source": "System"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "1.00"
+        ]
+      }
+    },
+    {
+      "id": "interest-fraction-truncation",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.monthly_interest"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.99"
+        },
+        "transactions": [
+          {
+            "id": "2026111000000001",
+            "amount": "0.08",
+            "type": "01",
+            "category": "0005",
+            "source": "System"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "0.08"
+        ]
+      }
+    },
+    {
+      "id": "interest-zero-rate",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.monthly_interest"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.00"
+        },
+        "transactions": [],
+        "reject_codes": [],
+        "amounts": []
+      }
+    },
+    {
+      "id": "interest-missing-default-rate",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.rate_fallback"
+      ],
+      "observed_return_codes": [
+        12
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.00"
+        },
+        "transactions": [],
+        "reject_codes": [],
+        "amounts": []
+      }
+    },
+    {
+      "id": "interest-empty-input",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.interest_account"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "100.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {},
+        "transactions": [],
+        "reject_codes": [],
+        "amounts": []
+      }
+    },
+    {
+      "id": "interest-account-boundary-only",
+      "program": "interest",
+      "status": "passed",
+      "rule_ids": [
+        "carddemo.rule.interest_account"
+      ],
+      "observed_return_codes": [
+        0
+      ],
+      "observed": {
+        "accounts": {
+          "00000000001": {
+            "balance": "101.00",
+            "cycle_credit": "0.00",
+            "cycle_debit": "0.00"
+          },
+          "00000000002": {
+            "balance": "200.00",
+            "cycle_credit": "20.00",
+            "cycle_debit": "-10.00"
+          }
+        },
+        "balances": {
+          "00000000001|01|0001": "100.00",
+          "00000000002|01|0001": "200.00"
+        },
+        "transactions": [
+          {
+            "id": "2026111000000001",
+            "amount": "1.00",
+            "type": "01",
+            "category": "0005",
+            "source": "System"
+          },
+          {
+            "id": "2026111000000002",
+            "amount": "2.00",
+            "type": "01",
+            "category": "0005",
+            "source": "System"
+          }
+        ],
+        "reject_codes": [],
+        "amounts": [
+          "1.00",
+          "2.00"
+        ]
+      }
+    }
+  ]
+}

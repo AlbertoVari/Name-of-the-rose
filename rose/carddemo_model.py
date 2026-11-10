@@ -12,12 +12,47 @@ import sys
 
 from .artifacts import json_text, render_artifacts, write_artifacts
 from .carddemo import REPOSITORY, analyze_file
-from .extract import evidence_ref, verify_source
+from .extract import evidence_ref, safe_path, verify_source
 from .model import read_json, records, validate_crosswalk, validate_model
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "model/carddemo/ontology.json"
 LOCK = ROOT / "source-lock-carddemo.json"
+
+
+def validate_runtime_evidence(model: dict, lock: dict, summary: dict) -> None:
+    """Keep historical execution evidence tied to its actual source pin."""
+    errors = []
+    runtime = model["review"]["runtime_characterization"]
+    cases = summary.get("cases", [])
+    if summary.get("source") != model["source"]:
+        errors.append("runtime evidence source pin differs from the model")
+    if summary.get("status") != "passed" or not cases or any(c.get("status") != "passed" for c in cases):
+        errors.append("runtime summary must contain completed passing characterization cases")
+    if summary.get("passed") != len(cases) or summary.get("total") != len(cases) or runtime.get("executed_scenarios") != len(cases):
+        errors.append("runtime evidence case totals are inconsistent")
+    if summary.get("workflow_run_url") != runtime.get("workflow_run_url"):
+        errors.append("runtime workflow reference differs from the model")
+    case_ids = [c.get("id") for c in cases]
+    if any(not isinstance(i, str) or not i for i in case_ids) or len(set(case_ids)) != len(case_ids):
+        errors.append("runtime case IDs must be unique nonempty strings")
+    locked = {f["path"]: f for f in lock["files"]}
+    tested = summary.get("tested_program_hashes", {})
+    expected = {"app/cbl/CBTRN02C.cbl", "app/cbl/CBACT04C.cbl"}
+    if set(tested) != expected:
+        errors.append("runtime summary must identify the two characterized programs")
+    for path, hashes in tested.items():
+        if path not in locked or any(hashes.get(k) != locked[path].get(k) for k in ("sha256", "git_blob_sha")):
+            errors.append("runtime tested-program hash mismatch: " + path)
+    rule_ids = {r["id"] for r in model["rules"]}
+    for case in cases:
+        if any(r not in rule_ids for r in case.get("rule_ids", [])):
+            errors.append("runtime case points to an unknown ontology rule")
+    for _, record in records(model):
+        if any(i not in case_ids for i in record.get("runtime_case_ids", [])):
+            errors.append(record["id"] + ": unknown runtime case reference")
+    if errors:
+        raise ValueError("CardDemo runtime evidence validation failed:\n" + "\n".join(errors))
 
 
 def validate_carddemo(model: dict, lock: dict, contents: dict[str, bytes], index: dict) -> None:
@@ -76,6 +111,10 @@ def prepare(source: Path, model_path: Path = MODEL, lock_path: Path = LOCK):
     index = {"schema_version": "1.0", "source": model["source"], "files": files}
     validate_carddemo(model, lock, contents, index)
     validate_crosswalk(read_json(model_path.parent / "standards-crosswalk.json"), model)
+    runtime = model.get("review", {}).get("runtime_characterization")
+    if runtime:
+        summary_path = safe_path(ROOT, runtime["evidence_summary"])
+        validate_runtime_evidence(model, lock, read_json(summary_path))
     return model, lock, contents, index
 
 
