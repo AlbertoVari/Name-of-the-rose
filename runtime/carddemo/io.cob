@@ -10,7 +10,7 @@ file-control.
     select references-file assign to XREFFILE
         organization indexed access dynamic
         record key reference-card
-        alternate record key reference-account with duplicates
+        alternate record key reference-account
         file status fs-x.
     select balances assign to TCATBALF
         organization indexed access dynamic
@@ -82,12 +82,14 @@ working-storage section.
 01 checked-status pic xx.
 01 row-values.
    05 v pic x(128) occurs 10 times.
-copy "CVACT01Y.cpy".
-copy "CVACT03Y.cpy".
-copy "CVTRA01Y.cpy".
-copy "CVTRA02Y.cpy".
-copy "CVTRA05Y.cpy".
-copy "CVTRA06Y.cpy".
+       >>SOURCE FORMAT FIXED
+       COPY "CVACT01Y.cpy".
+       COPY "CVACT03Y.cpy".
+       COPY "CVTRA01Y.cpy".
+       COPY "CVTRA02Y.cpy".
+       COPY "CVTRA05Y.cpy".
+       COPY "CVTRA06Y.cpy".
+       >>SOURCE FORMAT FREE
 procedure division.
     accept mode-name from command-line
     evaluate function trim(mode-name)

@@ -110,8 +110,14 @@ def execute(command, *, cwd, env=None, expected=None):
 
 def compile_programs(source, binaries, compiler):
     binaries.mkdir(parents=True, exist_ok=True)
+    # Match each original program's XREF key contract. Interest declares an
+    # alternate account key; posting declares only the primary card key.
+    helper = (HERE / "io.cob").read_text()
+    (binaries / "io-posting.cob").write_text(helper.replace("        alternate record key reference-account\n", ""))
+    (binaries / "io-interest.cob").write_text(helper)
     commands = [
-        [compiler, "-x", "-free", "-std=ibm", "-fpretty-display", "-I", source / "app/cpy", "-o", binaries / "io", HERE / "io.cob"],
+        [compiler, "-x", "-free", "-std=ibm", "-fpretty-display", "-I", source / "app/cpy", "-o", binaries / "io-posting", binaries / "io-posting.cob"],
+        [compiler, "-x", "-free", "-std=ibm", "-fpretty-display", "-I", source / "app/cpy", "-o", binaries / "io-interest", binaries / "io-interest.cob"],
         [compiler, "-x", "-fixed", "-std=ibm", "-I", source / "app/cpy", "-o", binaries / "posting", source / "app/cbl/CBTRN02C.cbl"],
         [compiler, "-m", "-fixed", "-std=ibm", "-I", source / "app/cpy", "-o", binaries / "CBACT04C.so", source / "app/cbl/CBACT04C.cbl"],
         [compiler, "-x", "-free", "-std=ibm", "-o", binaries / "interest", HERE / "interest-driver.cob"],
@@ -158,7 +164,8 @@ def run_case(case, work, binaries):
              "DALYREJS": "rejects", "SYSTRAN": "system", "TRANSACT": "system"}
     env.update({"DD_" + name: str(folder / filename) for name, filename in names.items()})
     env.update(DD_FIXTURES=str(fixture), COB_LIBRARY_PATH=str(binaries))
-    seed = execute([binaries / "io", "seed"], cwd=folder, env=env, expected=0)
+    helper = binaries / ("io-" + case["program"])
+    seed = execute([helper, "seed"], cwd=folder, env=env, expected=0)
     (folder / "seed.log").write_text(seed.stdout + seed.stderr)
     runs = []
     for n, code in enumerate(case["return_codes"], 1):
@@ -169,7 +176,7 @@ def run_case(case, work, binaries):
             raise AssertionError(f"Expected process return {code}, got {r.returncode}\n{r.stdout}\n{r.stderr}")
         if code == 12 and "HARNESS-ABEND|CEE3ABD|" not in r.stdout:
             raise AssertionError("Failure case must reach the explicit CEE3ABD exit adapter")
-    dump = execute([binaries / "io", "dump-post" if case["program"] == "posting" else "dump-interest"],
+    dump = execute([helper, "dump-post" if case["program"] == "posting" else "dump-interest"],
                    cwd=folder, env=env, expected=0)
     (folder / "snapshot.txt").write_text(dump.stdout)
     observed = snapshot(dump.stdout)
@@ -236,6 +243,7 @@ def main(argv=None):
         # Refuse to report success if tested source was edited during compilation/execution.
         verify_source(lock, source)
     except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as exc:
+        report["status"] = "failed"
         report["error"] = str(exc)
         print("RUNTIME ERROR: " + str(exc), file=sys.stderr)
     args.report.parent.mkdir(parents=True, exist_ok=True)
