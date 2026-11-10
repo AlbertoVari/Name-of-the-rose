@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "name-of-the-rose-cobol"
 version = "0.1.0"
-description = "Evidence-bound semiotic and ontology exploration of VAULT-CBS COBOL for GitHub Copilot"
+description = "Evidence-linked Python analysis of COBOL banking source, including VAULT-CBS and AWS CardDemo"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = []
