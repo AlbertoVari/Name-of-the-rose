@@ -42,13 +42,13 @@ An installed workflow alone is not execution evidence.
 
 ## Scenarios
 
-There are 18 execution scenarios: 11 posting and seven interest cases.
+There are 20 execution scenarios: 13 posting and seven interest cases.
 
 | Group | Cases | Evidence sought |
 | --- | --- | --- |
 | Posting amounts | Positive, negative, zero, existing category | Signed account/cycle effects and create-versus-update balance path |
 | Posting guards | Equality/over-limit, expiry overwrite, missing reference/account | Actual comparison and rejection codes |
-| Posting boundary | Empty input, duplicate-ID replay | No-input behavior and whether earlier writes survive a late transaction-write failure |
+| Posting boundary | Empty input, replay, in-batch duplicate, pre-existing output | Output initialization, repeated balance effects and whether earlier writes survive a late transaction-write failure |
 | Interest rates | Normal/default, fractional, zero, missing default | Rate selection, receiving-field precision and failure exit |
 | Interest boundaries | Empty input, final account, two accounts | Whether account balance/cycle updates occur at an account boundary and at EOF |
 

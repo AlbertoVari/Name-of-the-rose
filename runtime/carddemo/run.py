@@ -76,8 +76,13 @@ def cases():
          rejection=100, codes=(4,), rules=("xref_missing",))
     post("posting-missing-account", [reference(), daily()], {}, rejection=101, codes=(4,), rules=("account_missing",))
     post("posting-empty-input", base, {ACCOUNT: state()}, rules=("posting_gate",))
-    post("posting-replay-partial-writes", base + [daily()], {ACCOUNT: state("150", "70", "-10")},
-         {ACCOUNT + "|01|0001": "50.00"}, ("25",), codes=(0, 12), rules=("posting_order", "signed_balance"))
+    post("posting-replay-reapplies", base + [daily()], {ACCOUNT: state("150", "70", "-10")},
+         {ACCOUNT + "|01|0001": "50.00"}, ("25",), codes=(0, 0), rules=("posting_order", "signed_balance"))
+    post("posting-duplicate-in-batch-partial-writes", base + [daily(), daily()],
+         {ACCOUNT: state("150", "70", "-10")}, {ACCOUNT + "|01|0001": "50.00"}, ("25",),
+         codes=(12,), rules=("posting_order", "signed_balance"))
+    post("posting-replaces-existing-output", base + [f"T|0000000000000999|{CARD}|7|01|0001", daily()],
+         {ACCOUNT: state("125", "45", "-10")}, {ACCOUNT + "|01|0001": "25.00"}, ("25",), rules=("posting_order",))
 
     def interest(name, fixture, accounts, amounts=(), codes=(0,), rules=()):
         result.append({"id": name, "program": "interest", "fixture": fixture,
@@ -187,8 +192,8 @@ def run_case(case, work, binaries):
         for transaction in observed["transactions"]:
             if (transaction["type"], transaction["category"], transaction["source"]) != ("01", "0005", "System"):
                 raise AssertionError("Unexpected interest transaction codes/source")
-    if case["id"] == "posting-replay-partial-writes" and "ERROR WRITING TO TRANSACTION FILE" not in runs[-1]["stdout"]:
-        raise AssertionError("Replay must fail at transaction write, after preceding updates")
+    if case["id"] == "posting-duplicate-in-batch-partial-writes" and "ERROR WRITING TO TRANSACTION FILE" not in runs[-1]["stdout"]:
+        raise AssertionError("In-batch duplicate must fail at transaction write, after preceding updates")
     return {"id": case["id"], "program": case["program"], "status": "passed", "rule_ids": case["rules"],
             "expected_return_codes": case["return_codes"], "process_runs": runs, "observed": observed}
 
