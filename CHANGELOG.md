@@ -1,5 +1,17 @@
 # Release notes
 
+## Unreleased — authored AWS CardDemo ontology
+
+- Add a separately pinned model: 11 objects, 83 properties, 15 links,
+  7 descriptive actions and 20 source-reviewed rules, with six proposed
+  institutional alignments/gaps and explicit acceptance boundaries.
+- Verify 101 base files; export deterministic JSON-LD, mappings and coverage;
+  validate against actual CardDemo source in CI.
+- Add CardDemo Copilot routing and nine regression tests; reject dirty discovery
+  source and abbreviated candidate pins. Discovery remains separate.
+
+This increment is not a new published release. See `docs/carddemo-review.md`.
+
 ## v0.1.0 — The first reading
 
 - Source-grounded transaction/GL/CTR ontology with 12 objects, 98 properties,

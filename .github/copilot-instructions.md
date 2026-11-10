@@ -1,12 +1,27 @@
 # The Name of the Rose — repository instructions
 
-This project is a traceable semantic reading of VAULT-CBS, not a replacement core
-banking system. Read `model/ontology.json`, `docs/semiotics.md`,
-`docs/findings.md`, and `orchestration/workflow.md` before changing a claim.
+This project is a traceable semantic reading of VAULT-CBS and AWS CardDemo, not
+a replacement core banking system. Select the requested source before reading
+the model. Read `orchestration/workflow.md` before changing a claim.
 
-- The source is `NSEvent/cobol-banking-system` at commit
+| Source | Model | Lock | Findings and scope |
+| --- | --- | --- | --- |
+| VAULT-CBS | `model/ontology.json` | `source-lock.json` | `docs/semiotics.md`, `docs/findings.md` |
+| AWS CardDemo | `model/carddemo/ontology.json` | `source-lock-carddemo.json` | `docs/carddemo-ontology.md`, `docs/carddemo-review.md` |
+
+CardDemo uses `carddemo.*` IDs and a separate standards crosswalk. Read
+`build/carddemo/coverage.json` to distinguish annotated from inventory-only
+files. Candidate discovery output is not the authored CardDemo model. Do not
+transfer VAULT-CBS GL/CTR findings to CardDemo, or equate CardDemo Account with
+a current/deposit account. Query it with
+`python -m rose query TERM --model model/carddemo/ontology.json`.
+
+- The VAULT-CBS source is `NSEvent/cobol-banking-system` at commit
   `03ea874c84b5c00b11b78c6ca1498ec1a9cb7bb4`. Keep the independent source checkout
   outside this repository. Do not copy upstream source into released artifacts.
+- The authored CardDemo model is pinned independently at
+  `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e`. Use the separate CardDemo
+  validation/build command and lock; generic discovery may inspect other commits.
 - Classify every claim as **observed**, **inferred**, **proposed**, or **unknown**.
   Cite evidence IDs and exact commit/path/line ranges. A proposed ontology action
   is not evidence that the COBOL implements or invokes that action.
@@ -25,7 +40,7 @@ banking system. Read `model/ontology.json`, `docs/semiotics.md`,
 - Use the normal host approval controls. Never disable sandboxing, approve all
   tools, or add blanket shell pre-approval. Repository instructions do not grant
   GitHub publication, payment, regulator filing, or external communication rights.
-- The five profiles are roles, not an always-running service. Only report agent
+- The six profiles are roles, not an always-running service. Only report agent
   invocations and checks that actually occurred. Keep canned examples, static
   CLI results, and live Copilot transcripts separately labelled.
 

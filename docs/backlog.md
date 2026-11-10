@@ -80,3 +80,17 @@ Eric may cut a future capability while retaining the P0 outcome. Eric cannot wai
 false source claims, failing reproducibility checks, missing provenance, or a
 misleading compliance statement. The `docs/acceptance.md` decision concerns MVP
 product quality; it is an AI product-owner review, not human compliance approval.
+
+## CardDemo follow-up gates
+
+The authored base-model POC and deterministic checks are implemented; see
+[the completion review](carddemo-review.md). These items remain open:
+
+| ID | Priority | Next increment | Acceptance evidence |
+| --- | --- | --- | --- |
+| CD-01 | P1 | Validate signs, payment funding, rate units and lifecycle with a bank-domain owner | Reviewed annotations and source/runtime comparisons |
+| CD-02 | P1 | Characterize failed writes, ID concurrency, interest EOF/empty inputs and restart behavior | Executed COBOL/CICS tests and reconciliation traces |
+| CD-03 | P1 | Run the CardDemo Copilot prompt in an actual host | Recorded host/version, prompt, answer and evidence-link review |
+| CD-04 | P2 | Extend semantics into inventory-only statement/reporting and administration programs | New authored annotations and source/field/flow checks |
+| CD-05 | P2 | Support continued literals and optional IMS/DB2/MQ extension modelling | Parser fixtures, exact extension pins and domain review |
+| CD-06 | P1 | Implement bank-selected Italian/EU interfaces and runtime lineage | Authorized profile versions, schema/scheme tests, audit and compliance-owner acceptance |

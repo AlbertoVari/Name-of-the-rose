@@ -1,7 +1,8 @@
 PYTHON ?= python3
 SOURCE ?= .upstream
+CARDDEMO_SOURCE ?= .carddemo
 
-.PHONY: test validate build check demo
+.PHONY: test validate build check demo carddemo-check
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) -m unittest discover -s orchestration -p 'test_*.py' -v
@@ -20,3 +21,7 @@ demo:
 	$(PYTHON) -m rose query "double-entry"
 	$(PYTHON) -m rose query "threshold"
 	$(PYTHON) -m rose query "CTRFIL0"
+
+carddemo-check:
+	$(PYTHON) -m rose.carddemo_model validate --source $(CARDDEMO_SOURCE)
+	$(PYTHON) -m rose.carddemo_model build --source $(CARDDEMO_SOURCE) --output build/carddemo --check

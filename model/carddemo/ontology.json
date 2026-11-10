@@ -1,0 +1,3025 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "repository": "aws-samples/aws-mainframe-modernization-carddemo",
+    "commit": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"
+  },
+  "domain": "AWS CardDemo base credit-card application",
+  "review": {
+    "reviewed_on": "2026-11-10",
+    "reviewer": "Codex static source review",
+    "status": "source-reviewed-poc; bank-domain acceptance pending",
+    "method": "Authored interpretations checked against unchanged source; no live agent or COBOL execution claimed"
+  },
+  "objects": [
+    {
+      "id": "carddemo.Account",
+      "label": "Account",
+      "description": "Card account record with limits, signed balances and cycle accumulators; not identified as a current/deposit account or IBAN.",
+      "epistemic_status": "observed",
+      "source_record": "ACCOUNT-RECORD",
+      "key_fields": [
+        "ACCT-ID"
+      ],
+      "properties": [
+        {
+          "name": "ACCT-ID",
+          "source_field": "ACCT-ID",
+          "datatype": "PIC 9(11)",
+          "description": "Account identifier; preserve eleven digits including leading zeroes.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "26892ac1c62b8ca0641937029f74089453325195bf424020949aaca5f2fb12fe",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "ACCT-ACTIVE-STATUS",
+          "source_field": "ACCT-ACTIVE-STATUS",
+          "datatype": "PIC X(01)",
+          "description": "Source field ACCT-ACTIVE-STATUS; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "47c6de183baa339ffbfedf5cfeb27f0077e2fec69c6c58c38c11d9a69841211b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L6-L6"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-CURR-BAL",
+          "source_field": "ACCT-CURR-BAL",
+          "datatype": "PIC S9(10)V99",
+          "description": "Signed current balance; operation-specific meaning, with no currency field in this record.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "86437761ebaccd69c0f550de95cf5eb919a312c9fb8a8befa9a2c63e181727b1",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L7-L7"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-CREDIT-LIMIT",
+          "source_field": "ACCT-CREDIT-LIMIT",
+          "datatype": "PIC S9(10)V99",
+          "description": "Source field ACCT-CREDIT-LIMIT; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "456857a9ea9a84527eb215021d3c8185e51472c6097a103a9cb7761e3755f307",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L8-L8"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-CASH-CREDIT-LIMIT",
+          "source_field": "ACCT-CASH-CREDIT-LIMIT",
+          "datatype": "PIC S9(10)V99",
+          "description": "Source field ACCT-CASH-CREDIT-LIMIT; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "0fbc363c9695b6cdcedbe154762be0b7c03d7dd20a9c7c119e0b756eed374211",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L9-L9"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-OPEN-DATE",
+          "source_field": "ACCT-OPEN-DATE",
+          "datatype": "PIC X(10)",
+          "description": "Source field ACCT-OPEN-DATE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 10,
+              "end_line": 10,
+              "excerpt_sha256": "6903e42030a4855dd6af778a68841c9cf6a5904b3c8af01036e255de74dfc5b1",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L10-L10"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-EXPIRAION-DATE",
+          "source_field": "ACCT-EXPIRAION-DATE",
+          "datatype": "PIC X(10)",
+          "description": "Source spelling retained; text compared with the first ten characters of the daily transaction timestamp.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 11,
+              "end_line": 11,
+              "excerpt_sha256": "dd99904f6b9a0a0892e763d1ac8d6b478d648e05b9deb246dfe4e3cd4c0921ca",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L11-L11"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-REISSUE-DATE",
+          "source_field": "ACCT-REISSUE-DATE",
+          "datatype": "PIC X(10)",
+          "description": "Source field ACCT-REISSUE-DATE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 12,
+              "end_line": 12,
+              "excerpt_sha256": "ea778d60eba80df25e7298ec8f8eade765758761d742d259df74bae8e68897ab",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L12-L12"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-CURR-CYC-CREDIT",
+          "source_field": "ACCT-CURR-CYC-CREDIT",
+          "datatype": "PIC S9(10)V99",
+          "description": "Cycle accumulator named credit; CBTRN02C adds nonnegative amounts here.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 13,
+              "end_line": 13,
+              "excerpt_sha256": "0bc8fc5dad4c45ab041557b0c3f5a3b75e206ad428691d4366ac9796c6159728",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L13-L13"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-CURR-CYC-DEBIT",
+          "source_field": "ACCT-CURR-CYC-DEBIT",
+          "datatype": "PIC S9(10)V99",
+          "description": "Cycle accumulator named debit; CBTRN02C adds negative amounts without taking the absolute value.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 14,
+              "end_line": 14,
+              "excerpt_sha256": "a62ac917aba3dead9d19def5fb3134aa2b8424fd65eb35c93b0448916b4796bd",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L14-L14"
+            }
+          ]
+        },
+        {
+          "name": "ACCT-ADDR-ZIP",
+          "source_field": "ACCT-ADDR-ZIP",
+          "datatype": "PIC X(10)",
+          "description": "Source field ACCT-ADDR-ZIP; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 15,
+              "end_line": 15,
+              "excerpt_sha256": "4558a8a6cead2b46ba0e15775c4cc82569d6b7345f3644f7d3f5f71baeb42060",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L15-L15"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "ACCT-GROUP-ID",
+          "source_field": "ACCT-GROUP-ID",
+          "datatype": "PIC X(10)",
+          "description": "Account group used with transaction type/category to look up disclosure interest rates.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT01Y.cpy",
+              "start_line": 16,
+              "end_line": 16,
+              "excerpt_sha256": "1808bb7c7447212831f448804e5c3ffbf7de3df3f63a7677aef88c73b91a20d3",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L16-L16"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT01Y.cpy",
+          "start_line": 4,
+          "end_line": 17,
+          "excerpt_sha256": "2fa9aee2a4b44fb2a1b086b66003139c798c9af260eae71693fead9505a2fde7",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L4-L17"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.Card",
+      "label": "Card",
+      "description": "Card record with an account identifier, embossed name, expiry and active status; no network token or Italian card-product classification asserted.",
+      "epistemic_status": "observed",
+      "source_record": "CARD-RECORD",
+      "key_fields": [
+        "CARD-NUM"
+      ],
+      "properties": [
+        {
+          "name": "CARD-NUM",
+          "source_field": "CARD-NUM",
+          "datatype": "PIC X(16)",
+          "description": "Sixteen-character card identifier; PAN-like sensitive metadata; never publish instance values.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "8dc5ea2a6833da2046e0692037549a8f2731ea98b6db3c363e30f34767d5206d",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes.",
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CARD-ACCT-ID",
+          "source_field": "CARD-ACCT-ID",
+          "datatype": "PIC 9(11)",
+          "description": "Source field CARD-ACCT-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "8162b2fc26f1e20f35503a70c9c9d6eba97a0069a08bb913e831a92df628dd15",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L6-L6"
+            }
+          ]
+        },
+        {
+          "name": "CARD-CVV-CD",
+          "source_field": "CARD-CVV-CD",
+          "datatype": "PIC 9(03)",
+          "description": "Three-digit verification-code field declaration only; no values or storage compliance assertion.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "514a1c1bd437c1242f4003049327c8973a2366163322480f7369928d315917e8",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L7-L7"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CARD-EMBOSSED-NAME",
+          "source_field": "CARD-EMBOSSED-NAME",
+          "datatype": "PIC X(50)",
+          "description": "Source field CARD-EMBOSSED-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "9c8e5ffd8eb47f3452b6debf030b019e803b45809b83d310959e7dda89bcc36f",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L8-L8"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CARD-EXPIRAION-DATE",
+          "source_field": "CARD-EXPIRAION-DATE",
+          "datatype": "PIC X(10)",
+          "description": "Source field CARD-EXPIRAION-DATE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "895df2350239d4e11569c349e06eb0e51ad6678c0ad1cc733a7dc1d1c3fec6f5",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L9-L9"
+            }
+          ]
+        },
+        {
+          "name": "CARD-ACTIVE-STATUS",
+          "source_field": "CARD-ACTIVE-STATUS",
+          "datatype": "PIC X(01)",
+          "description": "Source field CARD-ACTIVE-STATUS; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT02Y.cpy",
+              "start_line": 10,
+              "end_line": 10,
+              "excerpt_sha256": "6024d38b9ec2c045eb659345739dbda88a4d4d5ac2143960ea7da6de97735d3c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L10-L10"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT02Y.cpy",
+          "start_line": 4,
+          "end_line": 11,
+          "excerpt_sha256": "64465ea56387441c8b911c9116702ca17e4a1865857373040d83a8ced55c3737",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L4-L11"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.CardholderReference",
+      "label": "Cardholder reference",
+      "description": "Cross-reference record carrying card, customer and account identifiers. Association does not establish legal ownership, beneficial ownership or mandate.",
+      "epistemic_status": "observed",
+      "source_record": "CARD-XREF-RECORD",
+      "key_fields": [
+        "XREF-CARD-NUM"
+      ],
+      "properties": [
+        {
+          "name": "XREF-CARD-NUM",
+          "source_field": "XREF-CARD-NUM",
+          "datatype": "PIC X(16)",
+          "description": "Source field XREF-CARD-NUM; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT03Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "3288dfe24e28ce4e74630c44138b5da6c865bfe3a2d1601a501fcf30008c848d",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes.",
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "XREF-CUST-ID",
+          "source_field": "XREF-CUST-ID",
+          "datatype": "PIC 9(09)",
+          "description": "Source field XREF-CUST-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT03Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "5ff91a6cbab01edfac19311906d38ae7c1ac696846940b6a4fc248e1c1c21bd4",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L6-L6"
+            }
+          ]
+        },
+        {
+          "name": "XREF-ACCT-ID",
+          "source_field": "XREF-ACCT-ID",
+          "datatype": "PIC 9(11)",
+          "description": "Source field XREF-ACCT-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVACT03Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "6affd0b8e4c71f530d85198c6a7f1a765e74eb75ed02c988e22dc1fc1f9ec823",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L7-L7"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT03Y.cpy",
+          "start_line": 4,
+          "end_line": 8,
+          "excerpt_sha256": "ac014f94b0c67d7ff2670c6145aaf5c605cd2a209029b9e8c8fb6891ff4f94d2",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L4-L8"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.Customer",
+      "label": "Customer",
+      "description": "Customer record with names, address, identity and credit-score fields. US SSN/FICO semantics are retained; they are not Italian tax identifiers or KYC completion.",
+      "epistemic_status": "observed",
+      "source_record": "CUSTOMER-RECORD",
+      "key_fields": [
+        "CUST-ID"
+      ],
+      "properties": [
+        {
+          "name": "CUST-ID",
+          "source_field": "CUST-ID",
+          "datatype": "PIC 9(09)",
+          "description": "Source field CUST-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "f10690efa873de573b339f890237c2fb3844a2853def9bfdc5ede128a9fd1ba6",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "CUST-FIRST-NAME",
+          "source_field": "CUST-FIRST-NAME",
+          "datatype": "PIC X(25)",
+          "description": "Source field CUST-FIRST-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "f114b4b4b84344b92e8de8fe97941c57cc887b52777588e7d8d8cce7ea12db2f",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L6-L6"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-MIDDLE-NAME",
+          "source_field": "CUST-MIDDLE-NAME",
+          "datatype": "PIC X(25)",
+          "description": "Source field CUST-MIDDLE-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "424317457b4a191e098104d53d44c86b92afa3a260aca13ed326722372cebbb8",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L7-L7"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-LAST-NAME",
+          "source_field": "CUST-LAST-NAME",
+          "datatype": "PIC X(25)",
+          "description": "Source field CUST-LAST-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "d29b960d66f38ba40aa935cee09af9e37e5f6dafa407e4862cc66f5473a6de60",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L8-L8"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-LINE-1",
+          "source_field": "CUST-ADDR-LINE-1",
+          "datatype": "PIC X(50)",
+          "description": "Source field CUST-ADDR-LINE-1; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "0ee233f0099ed164625f3590b02f21ecf8d75d064fe7ad4a86a4472141c2bf8c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L9-L9"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-LINE-2",
+          "source_field": "CUST-ADDR-LINE-2",
+          "datatype": "PIC X(50)",
+          "description": "Source field CUST-ADDR-LINE-2; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 10,
+              "end_line": 10,
+              "excerpt_sha256": "38de5f84d30f3af753b868f551d7e3a57f20f67e3da570df415b9169b9fd7ac8",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L10-L10"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-LINE-3",
+          "source_field": "CUST-ADDR-LINE-3",
+          "datatype": "PIC X(50)",
+          "description": "Source field CUST-ADDR-LINE-3; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 11,
+              "end_line": 11,
+              "excerpt_sha256": "d34ea987748a285656ce45b35e0bd0ee1d201e62a2424e79b6fe8332f8c5db79",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L11-L11"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-STATE-CD",
+          "source_field": "CUST-ADDR-STATE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field CUST-ADDR-STATE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 12,
+              "end_line": 12,
+              "excerpt_sha256": "bccea80b3ae2d9a0c0fb53fef822425c8e45ae98cae3e4dce08f01fec69d6b8c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L12-L12"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-COUNTRY-CD",
+          "source_field": "CUST-ADDR-COUNTRY-CD",
+          "datatype": "PIC X(03)",
+          "description": "Source field CUST-ADDR-COUNTRY-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 13,
+              "end_line": 13,
+              "excerpt_sha256": "7ad06588ab96518af6b0b7d88a27387d763129b16ead79ba6f8ca3b442192771",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L13-L13"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-ADDR-ZIP",
+          "source_field": "CUST-ADDR-ZIP",
+          "datatype": "PIC X(10)",
+          "description": "Source field CUST-ADDR-ZIP; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 14,
+              "end_line": 14,
+              "excerpt_sha256": "8079ac9333d0cc156d760ef462c9268d9a3f761e82f3e2522f3afedfd4b0e1a4",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L14-L14"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-PHONE-NUM-1",
+          "source_field": "CUST-PHONE-NUM-1",
+          "datatype": "PIC X(15)",
+          "description": "Source field CUST-PHONE-NUM-1; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 15,
+              "end_line": 15,
+              "excerpt_sha256": "1ae164b77c41aa314fe48d79b2886f4f55a575d27dd7816b21c2634c8137d54c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L15-L15"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-PHONE-NUM-2",
+          "source_field": "CUST-PHONE-NUM-2",
+          "datatype": "PIC X(15)",
+          "description": "Source field CUST-PHONE-NUM-2; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 16,
+              "end_line": 16,
+              "excerpt_sha256": "3dd3dda2baa37e3c6f994fb5aa400508a72b146f0b1a87626a76596aee1a9ea1",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L16-L16"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-SSN",
+          "source_field": "CUST-SSN",
+          "datatype": "PIC 9(09)",
+          "description": "US SSN field; not equivalent to codice fiscale.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 17,
+              "end_line": 17,
+              "excerpt_sha256": "694d186aac763c9290479f17f7ded9323deda651e006cf88da1334c6b69e0c31",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L17-L17"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-GOVT-ISSUED-ID",
+          "source_field": "CUST-GOVT-ISSUED-ID",
+          "datatype": "PIC X(20)",
+          "description": "Source field CUST-GOVT-ISSUED-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 18,
+              "end_line": 18,
+              "excerpt_sha256": "7721f2222e9d77455434d4a321455b8adeaf8b8a7bc1ec3ccb37031c064943b9",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L18-L18"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-DOB-YYYY-MM-DD",
+          "source_field": "CUST-DOB-YYYY-MM-DD",
+          "datatype": "PIC X(10)",
+          "description": "Source field CUST-DOB-YYYY-MM-DD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 19,
+              "end_line": 19,
+              "excerpt_sha256": "67e2e1c9a62c93fb50b13b1f9d066be3730202f3e955122bc9e06ea95ce5de2b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L19-L19"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "CUST-EFT-ACCOUNT-ID",
+          "source_field": "CUST-EFT-ACCOUNT-ID",
+          "datatype": "PIC X(10)",
+          "description": "Ten-character EFT account reference; no IBAN semantics established.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 20,
+              "end_line": 20,
+              "excerpt_sha256": "0102f0b3ac4d397a4057c55b6beac04e3dc521dfe81ef8749a4ec89c6b65c9ac",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L20-L20"
+            }
+          ]
+        },
+        {
+          "name": "CUST-PRI-CARD-HOLDER-IND",
+          "source_field": "CUST-PRI-CARD-HOLDER-IND",
+          "datatype": "PIC X(01)",
+          "description": "Primary-cardholder indicator declaration; no legal ownership inference.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 21,
+              "end_line": 21,
+              "excerpt_sha256": "4fcd7325f319d7b83b6d5cd6e24d04855863838a8f872b22e04119df20a0235b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L21-L21"
+            }
+          ]
+        },
+        {
+          "name": "CUST-FICO-CREDIT-SCORE",
+          "source_field": "CUST-FICO-CREDIT-SCORE",
+          "datatype": "PIC 9(03)",
+          "description": "FICO score field; no European creditworthiness equivalence claimed.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVCUS01Y.cpy",
+              "start_line": 22,
+              "end_line": 22,
+              "excerpt_sha256": "bff34cc8b4001ad8ea9c084f97edc2a402cf45ee97dd74b2dde8791d22aedfdd",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L22-L22"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVCUS01Y.cpy",
+          "start_line": 4,
+          "end_line": 23,
+          "excerpt_sha256": "87eec66ff7c1ce7a68613272ece978dfa58a57d41b7a85640c7562c73e8dab9f",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L4-L23"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.CategoryBalance",
+      "label": "Transaction category balance",
+      "description": "Signed balance at account/type/category granularity, used by batch posting and interest computation; not a general-ledger entry.",
+      "epistemic_status": "observed",
+      "source_record": "TRAN-CAT-BAL-RECORD",
+      "key_fields": [
+        "TRANCAT-ACCT-ID",
+        "TRANCAT-TYPE-CD",
+        "TRANCAT-CD"
+      ],
+      "properties": [
+        {
+          "name": "TRANCAT-ACCT-ID",
+          "source_field": "TRANCAT-ACCT-ID",
+          "datatype": "PIC 9(11)",
+          "description": "Source field TRANCAT-ACCT-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA01Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "732f0de877b5d8fda9d118394147b84c0fe80e473c8e621ead893805a624c56f",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L6-L6"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRANCAT-TYPE-CD",
+          "source_field": "TRANCAT-TYPE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field TRANCAT-TYPE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA01Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "e60eb1436a2748ff3a388e66b7b5c84e328fc8b481da7a63bc7b10f1534057fc",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L7-L7"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRANCAT-CD",
+          "source_field": "TRANCAT-CD",
+          "datatype": "PIC 9(04)",
+          "description": "Source field TRANCAT-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA01Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "212296c411cb0cb12f32e5838dd9254f477efcaf4dde54e1de4357c0a9a120b7",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L8-L8"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRAN-CAT-BAL",
+          "source_field": "TRAN-CAT-BAL",
+          "datatype": "PIC S9(09)V99",
+          "description": "Source field TRAN-CAT-BAL; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA01Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "cfe645acc58620f2f9b1008077e76a428297b3513b743b6eae0fd9b9858e96d2",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L9-L9"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA01Y.cpy",
+          "start_line": 4,
+          "end_line": 10,
+          "excerpt_sha256": "d44f199a82d27f80215eaa67c68487a64beda28af4e74f9f4d3f9940f790da98",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L4-L10"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.DisclosureGroup",
+      "label": "Disclosure interest-rate record",
+      "description": "Disclosure group keyed by account group, transaction type and category; contains the interest-rate input used by CBACT04C. Do not rename it a discount group.",
+      "epistemic_status": "observed",
+      "source_record": "DIS-GROUP-RECORD",
+      "key_fields": [
+        "DIS-ACCT-GROUP-ID",
+        "DIS-TRAN-TYPE-CD",
+        "DIS-TRAN-CAT-CD"
+      ],
+      "properties": [
+        {
+          "name": "DIS-ACCT-GROUP-ID",
+          "source_field": "DIS-ACCT-GROUP-ID",
+          "datatype": "PIC X(10)",
+          "description": "Source field DIS-ACCT-GROUP-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA02Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "04ca8d02424aae6d74c6046813b51d2c789a34c1e511ce6b4c8f1c158d53be5b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L6-L6"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "DIS-TRAN-TYPE-CD",
+          "source_field": "DIS-TRAN-TYPE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field DIS-TRAN-TYPE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA02Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "8c1dde1c31b3fd2ecc67b19bf5ac22eb792c9b9c7764fa8c6b900f57475c4d25",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L7-L7"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "DIS-TRAN-CAT-CD",
+          "source_field": "DIS-TRAN-CAT-CD",
+          "datatype": "PIC 9(04)",
+          "description": "Source field DIS-TRAN-CAT-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA02Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "ff18a1a2960ab548aabad60b2d1b42f06bb8264092faaed796201058c9f71a10",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L8-L8"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "DIS-INT-RATE",
+          "source_field": "DIS-INT-RATE",
+          "datatype": "PIC S9(04)V99",
+          "description": "Signed rate used as TRAN-CAT-BAL * DIS-INT-RATE / 1200; no day-count, APR or Italian disclosure-conformity claim.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA02Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "7a5ea7b6a3bb7861c34977dba2150c3532d53741f200a45ae5f9969b2ef16f4c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L9-L9"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA02Y.cpy",
+          "start_line": 4,
+          "end_line": 10,
+          "excerpt_sha256": "444779bdfbbd9b51bdf271fbbf323d384555ada769aa60ee196628525233c12e",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L4-L10"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.TransactionType",
+      "label": "Transaction type",
+      "description": "Two-character transaction type and description reference record. Code meaning requires the operation or reference data, not the code alone.",
+      "epistemic_status": "observed",
+      "source_record": "TRAN-TYPE-RECORD",
+      "key_fields": [
+        "TRAN-TYPE"
+      ],
+      "properties": [
+        {
+          "name": "TRAN-TYPE",
+          "source_field": "TRAN-TYPE",
+          "datatype": "PIC X(02)",
+          "description": "Source field TRAN-TYPE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA03Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "4a5c67f78bf2324f8a7d2b28f734bbe3489e80646faf0a79d0cd0ea4f8a713a1",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA03Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRAN-TYPE-DESC",
+          "source_field": "TRAN-TYPE-DESC",
+          "datatype": "PIC X(50)",
+          "description": "Source field TRAN-TYPE-DESC; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA03Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "1fc5e935ec0320399b46bf426f941254da403d6df4eba7d5e70f0f797545e401",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA03Y.cpy#L6-L6"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA03Y.cpy",
+          "start_line": 4,
+          "end_line": 7,
+          "excerpt_sha256": "c078982d3f4138bb7f20bc1c3cc75a133eef498607716be4ede7436d00e2ed16",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA03Y.cpy#L4-L7"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.TransactionCategory",
+      "label": "Transaction category",
+      "description": "Category within a transaction type; category code alone is not the composite identifier.",
+      "epistemic_status": "observed",
+      "source_record": "TRAN-CAT-RECORD",
+      "key_fields": [
+        "TRAN-TYPE-CD",
+        "TRAN-CAT-CD"
+      ],
+      "properties": [
+        {
+          "name": "TRAN-TYPE-CD",
+          "source_field": "TRAN-TYPE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field TRAN-TYPE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA04Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "85d94011c719e6337622e78405cb356655edcb38497033661039fafd256a8803",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L6-L6"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRAN-CAT-CD",
+          "source_field": "TRAN-CAT-CD",
+          "datatype": "PIC 9(04)",
+          "description": "Source field TRAN-CAT-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA04Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "18d11b578cca0b2cb21e7b29be412c8d6935041169d66eb62d6aec0186a0b157",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L7-L7"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRAN-CAT-TYPE-DESC",
+          "source_field": "TRAN-CAT-TYPE-DESC",
+          "datatype": "PIC X(50)",
+          "description": "Source field TRAN-CAT-TYPE-DESC; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA04Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "dc8c1cf1add9d8858689168c3f329dad104961e2fda7b2b13e1d4254a18a43d5",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L8-L8"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA04Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "e987d66c17cad688b97794917581a61b8d11be7181c1acab3c0e7692c059c67a",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L4-L9"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.Transaction",
+      "label": "Transaction record",
+      "description": "Shared transaction record used by batch posting, online entry, bill payment and interest output. Record layout does not establish posting or settlement status.",
+      "epistemic_status": "observed",
+      "source_record": "TRAN-RECORD",
+      "key_fields": [
+        "TRAN-ID"
+      ],
+      "properties": [
+        {
+          "name": "TRAN-ID",
+          "source_field": "TRAN-ID",
+          "datatype": "PIC X(16)",
+          "description": "Source field TRAN-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "d4902575f1d61401daa2a4214df69946d7a17fc52b43aaf11da9e71e45bdd819",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "TRAN-TYPE-CD",
+          "source_field": "TRAN-TYPE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field TRAN-TYPE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "b1097fd6ed0d07a59e878fb24c7ffefcd889b70b8130fc24a2acc9cfe9661ec8",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L6-L6"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-CAT-CD",
+          "source_field": "TRAN-CAT-CD",
+          "datatype": "PIC 9(04)",
+          "description": "Source field TRAN-CAT-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "00b4eb6b0146add29dbd31695b9574a778e402dd1b8f3fe09087e246e0226a46",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L7-L7"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-SOURCE",
+          "source_field": "TRAN-SOURCE",
+          "datatype": "PIC X(10)",
+          "description": "Source field TRAN-SOURCE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "66c66632032268cf46b8f954d8955663e82c2bb108ffb402f62f453a93358619",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L8-L8"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-DESC",
+          "source_field": "TRAN-DESC",
+          "datatype": "PIC X(100)",
+          "description": "Source field TRAN-DESC; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "99e8e3dc685ec02daa4bef571759f78afc4f04828d5e60a60163029e514376ce",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L9-L9"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-AMT",
+          "source_field": "TRAN-AMT",
+          "datatype": "PIC S9(09)V99",
+          "description": "Signed amount whose effect depends on the producing operation; no universal debit/credit convention or currency established.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 10,
+              "end_line": 10,
+              "excerpt_sha256": "c3b3b318e2fe5da0b9c914be1cd000c0fce75e4fa154d66ed411a557e30eb76b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L10-L10"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-MERCHANT-ID",
+          "source_field": "TRAN-MERCHANT-ID",
+          "datatype": "PIC 9(09)",
+          "description": "Source field TRAN-MERCHANT-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 11,
+              "end_line": 11,
+              "excerpt_sha256": "692db5dc2df8a8368a8317b78d5a82a182ca66eda74f9d08d850206da86fee8c",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L11-L11"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-MERCHANT-NAME",
+          "source_field": "TRAN-MERCHANT-NAME",
+          "datatype": "PIC X(50)",
+          "description": "Source field TRAN-MERCHANT-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 12,
+              "end_line": 12,
+              "excerpt_sha256": "4300debd2cf998d1c0e0287dc471b0cdac56add3e78e713ddb3aebb19c0312c7",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L12-L12"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "TRAN-MERCHANT-CITY",
+          "source_field": "TRAN-MERCHANT-CITY",
+          "datatype": "PIC X(50)",
+          "description": "Source field TRAN-MERCHANT-CITY; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 13,
+              "end_line": 13,
+              "excerpt_sha256": "8f5944bc697f9ca1d5c5de8976eb39c7649590335982bece569fcb9a70c22020",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L13-L13"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-MERCHANT-ZIP",
+          "source_field": "TRAN-MERCHANT-ZIP",
+          "datatype": "PIC X(10)",
+          "description": "Source field TRAN-MERCHANT-ZIP; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 14,
+              "end_line": 14,
+              "excerpt_sha256": "ed942307e550faf6654aee8491a7d2e3cccc771c8fad14b7f08fe2d51890f8d0",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L14-L14"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-CARD-NUM",
+          "source_field": "TRAN-CARD-NUM",
+          "datatype": "PIC X(16)",
+          "description": "Source field TRAN-CARD-NUM; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 15,
+              "end_line": 15,
+              "excerpt_sha256": "f8363aaa4ebd289a8b98b2bde3e44ed8530440a370458426854077940cc194b0",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L15-L15"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "TRAN-ORIG-TS",
+          "source_field": "TRAN-ORIG-TS",
+          "datatype": "PIC X(26)",
+          "description": "Origin timestamp as 26 characters; timezone and timestamp validity are not guaranteed by PIC X.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 16,
+              "end_line": 16,
+              "excerpt_sha256": "026fdaba273bf90263355b15f7096c9d34ad557c648e3620686c03b97acca121",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L16-L16"
+            }
+          ]
+        },
+        {
+          "name": "TRAN-PROC-TS",
+          "source_field": "TRAN-PROC-TS",
+          "datatype": "PIC X(26)",
+          "description": "Processing timestamp as 26 characters; data shape is not proof of processing completion.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA05Y.cpy",
+              "start_line": 17,
+              "end_line": 17,
+              "excerpt_sha256": "d94caa33e3cb9508ec70db5e3cd838a34cc7c6285684f113dd3e1e95a18fe55a",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L17-L17"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA05Y.cpy",
+          "start_line": 4,
+          "end_line": 18,
+          "excerpt_sha256": "7dd943e9bc43371828a170a85d18eb8f4ce4d876c37ac9722816736b25fae384",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L4-L18"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.DailyTransaction",
+      "label": "Daily input transaction",
+      "description": "Daily input record read sequentially by CBTRN02C. Its shared shape with Transaction is not an assertion that it was accepted or posted.",
+      "epistemic_status": "observed",
+      "source_record": "DALYTRAN-RECORD",
+      "key_fields": [
+        "DALYTRAN-ID"
+      ],
+      "properties": [
+        {
+          "name": "DALYTRAN-ID",
+          "source_field": "DALYTRAN-ID",
+          "datatype": "PIC X(16)",
+          "description": "Source field DALYTRAN-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 5,
+              "end_line": 5,
+              "excerpt_sha256": "589c61314a68e817d9cafa192582a60685a7cfda774fa6ce59ef741e357103dd",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L5-L5"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "DALYTRAN-TYPE-CD",
+          "source_field": "DALYTRAN-TYPE-CD",
+          "datatype": "PIC X(02)",
+          "description": "Source field DALYTRAN-TYPE-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 6,
+              "end_line": 6,
+              "excerpt_sha256": "300274e05510805af32f732be59d47655ae15be2abea489a5b3143fe79fbc8d7",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L6-L6"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-CAT-CD",
+          "source_field": "DALYTRAN-CAT-CD",
+          "datatype": "PIC 9(04)",
+          "description": "Source field DALYTRAN-CAT-CD; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 7,
+              "end_line": 7,
+              "excerpt_sha256": "d9fcea2359ee86ffb6c322036538603b79435b47805f3b50828fcbc27ee93588",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L7-L7"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-SOURCE",
+          "source_field": "DALYTRAN-SOURCE",
+          "datatype": "PIC X(10)",
+          "description": "Source field DALYTRAN-SOURCE; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 8,
+              "end_line": 8,
+              "excerpt_sha256": "d08c4f18ab6ae82a135e511d6a98690cb068ae3c790a8236fa3699ef9aa1d3f6",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L8-L8"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-DESC",
+          "source_field": "DALYTRAN-DESC",
+          "datatype": "PIC X(100)",
+          "description": "Source field DALYTRAN-DESC; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 9,
+              "end_line": 9,
+              "excerpt_sha256": "3568a27647e8a85b258f445a9f9c01b5057ff84e56ad48f02738cc2376895884",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L9-L9"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-AMT",
+          "source_field": "DALYTRAN-AMT",
+          "datatype": "PIC S9(09)V99",
+          "description": "Source field DALYTRAN-AMT; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 10,
+              "end_line": 10,
+              "excerpt_sha256": "2bd7605527ed48508294960ff0244c4c9fd24c096e431bfc3cb033b3973a54fe",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L10-L10"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-MERCHANT-ID",
+          "source_field": "DALYTRAN-MERCHANT-ID",
+          "datatype": "PIC 9(09)",
+          "description": "Source field DALYTRAN-MERCHANT-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 11,
+              "end_line": 11,
+              "excerpt_sha256": "2d9e6bfe98e3ed5d98cde366e8bb5e664c0e2213c6060e03f138e407f0703ff5",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L11-L11"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-MERCHANT-NAME",
+          "source_field": "DALYTRAN-MERCHANT-NAME",
+          "datatype": "PIC X(50)",
+          "description": "Source field DALYTRAN-MERCHANT-NAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 12,
+              "end_line": 12,
+              "excerpt_sha256": "23e0f16060046395bf01e87088b0cd516a99aa34986954e535fbf18abbc3a091",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L12-L12"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "DALYTRAN-MERCHANT-CITY",
+          "source_field": "DALYTRAN-MERCHANT-CITY",
+          "datatype": "PIC X(50)",
+          "description": "Source field DALYTRAN-MERCHANT-CITY; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 13,
+              "end_line": 13,
+              "excerpt_sha256": "677a7780b7cd2c9db6f59584aab5366f68db3250b7b42977f444aa70437879d4",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L13-L13"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-MERCHANT-ZIP",
+          "source_field": "DALYTRAN-MERCHANT-ZIP",
+          "datatype": "PIC X(10)",
+          "description": "Source field DALYTRAN-MERCHANT-ZIP; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 14,
+              "end_line": 14,
+              "excerpt_sha256": "e0b9913cf0f16d0549eae3d643e3b2285bce084361d2bfd8e62f93510b5b19cb",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L14-L14"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-CARD-NUM",
+          "source_field": "DALYTRAN-CARD-NUM",
+          "datatype": "PIC X(16)",
+          "description": "Source field DALYTRAN-CARD-NUM; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 15,
+              "end_line": 15,
+              "excerpt_sha256": "02e8080460786ee9fcc663f73dfa6118e0aa838c74219af5335ae85438e327c8",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L15-L15"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "DALYTRAN-ORIG-TS",
+          "source_field": "DALYTRAN-ORIG-TS",
+          "datatype": "PIC X(26)",
+          "description": "Source field DALYTRAN-ORIG-TS; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 16,
+              "end_line": 16,
+              "excerpt_sha256": "ce32a88ac4194be36eff254f5d55ef503210d6e5f9a5c4e37355fd271a0f1636",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L16-L16"
+            }
+          ]
+        },
+        {
+          "name": "DALYTRAN-PROC-TS",
+          "source_field": "DALYTRAN-PROC-TS",
+          "datatype": "PIC X(26)",
+          "description": "Source field DALYTRAN-PROC-TS; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CVTRA06Y.cpy",
+              "start_line": 17,
+              "end_line": 17,
+              "excerpt_sha256": "b0b5ea80fae0297540833c8aac0c8241b3a73c0f746e155a3bfb918015c3551a",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L17-L17"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA06Y.cpy",
+          "start_line": 4,
+          "end_line": 18,
+          "excerpt_sha256": "e0f4f9d46acc0fa069508c7005c109011f390ab3f023d95d0131a18223c88d4d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L4-L18"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.ApplicationUser",
+      "label": "Application user",
+      "description": "Application security record; distinct from a bank Customer. The slice establishes no customer-to-login identity mapping.",
+      "epistemic_status": "observed",
+      "source_record": "SEC-USER-DATA",
+      "key_fields": [
+        "SEC-USR-ID"
+      ],
+      "properties": [
+        {
+          "name": "SEC-USR-ID",
+          "source_field": "SEC-USR-ID",
+          "datatype": "PIC X(08)",
+          "description": "Source field SEC-USR-ID; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CSUSR01Y.cpy",
+              "start_line": 18,
+              "end_line": 18,
+              "excerpt_sha256": "ef827d431f558f41caffa310acde8bfd2f4aa7beb18d92b290abf9b2f94eec55",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L18-L18"
+            }
+          ],
+          "representation_note": "Treat as an identifier; preserve source width and leading zeroes."
+        },
+        {
+          "name": "SEC-USR-FNAME",
+          "source_field": "SEC-USR-FNAME",
+          "datatype": "PIC X(20)",
+          "description": "Source field SEC-USR-FNAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CSUSR01Y.cpy",
+              "start_line": 19,
+              "end_line": 19,
+              "excerpt_sha256": "f3b572099edba61ee8530ee053a39e037716c90dfc9509024ba3e453b69ca67d",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L19-L19"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "SEC-USR-LNAME",
+          "source_field": "SEC-USR-LNAME",
+          "datatype": "PIC X(20)",
+          "description": "Source field SEC-USR-LNAME; preserve its declaration without inferring unstated validation or external-code equivalence.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CSUSR01Y.cpy",
+              "start_line": 20,
+              "end_line": 20,
+              "excerpt_sha256": "8648c23b3287ab03cc736a39b54e3912a608750b91ab723193409dfa740f75c6",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L20-L20"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "SEC-USR-PWD",
+          "source_field": "SEC-USR-PWD",
+          "datatype": "PIC X(08)",
+          "description": "Eight-character credential field; metadata only. COSGN00C compares it to supplied password data.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CSUSR01Y.cpy",
+              "start_line": 21,
+              "end_line": 21,
+              "excerpt_sha256": "b9878836c57935972ae398599421311ff93bc9a567ee6bc16b90d2d4e85a2f52",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L21-L21"
+            }
+          ],
+          "handling_note": "Sensitive-field metadata only; no instance values in this ontology."
+        },
+        {
+          "name": "SEC-USR-TYPE",
+          "source_field": "SEC-USR-TYPE",
+          "datatype": "PIC X(01)",
+          "description": "Role code copied into the application communication area; not an entitlement certification.",
+          "epistemic_status": "observed",
+          "evidence": [
+            {
+              "path": "app/cpy/CSUSR01Y.cpy",
+              "start_line": 22,
+              "end_line": 22,
+              "excerpt_sha256": "61f5703623cc43fda0936b4bfd09c4092173454635cdcb0c27d2784ef45702a4",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L22-L22"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cpy/CSUSR01Y.cpy",
+          "start_line": 17,
+          "end_line": 23,
+          "excerpt_sha256": "77b0128e484217323c2cb94a9f32fd71ed83f3ef1bda21ed01af2c1d5e6375ed",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSUSR01Y.cpy#L17-L23"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "carddemo.link.card_account",
+      "label": "Card references account",
+      "description": "Declared account reference in Card; no instance-level join or ownership proof.",
+      "from": "carddemo.Card",
+      "to": "carddemo.Account",
+      "from_properties": [
+        "CARD-ACCT-ID"
+      ],
+      "to_properties": [
+        "ACCT-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT02Y.cpy",
+          "start_line": 5,
+          "end_line": 6,
+          "excerpt_sha256": "1b3e49711f6bb40cdac9fb0a37c798a33194a6114a3c8c81d9695dd5461a1376",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L5-L6"
+        },
+        {
+          "path": "app/cpy/CVACT01Y.cpy",
+          "start_line": 4,
+          "end_line": 5,
+          "excerpt_sha256": "1466ef868e663f41ce9ea71051217118ecd97e8595bb401986ff998fb065dacb",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L4-L5"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.reference_card",
+      "label": "Cross-reference identifies card",
+      "description": "Conceptual association through explicit identifier fields; no legal-ownership or database-integrity assertion.",
+      "from": "carddemo.CardholderReference",
+      "to": "carddemo.Card",
+      "from_properties": [
+        "XREF-CARD-NUM"
+      ],
+      "to_properties": [
+        "CARD-NUM"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT03Y.cpy",
+          "start_line": 4,
+          "end_line": 7,
+          "excerpt_sha256": "ebb37a9da5d3128a7b142ad2a4be380ea5de7e99d0e64d27bb2e2603dca4c8ac",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L4-L7"
+        },
+        {
+          "path": "app/cpy/CVACT02Y.cpy",
+          "start_line": 4,
+          "end_line": 6,
+          "excerpt_sha256": "e5996467ede27e51c7694d1bd2652635240aa78e7f99b0cade4550eec327173d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L4-L6"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.reference_customer",
+      "label": "Cross-reference identifies customer",
+      "description": "Conceptual association through explicit identifier fields; no legal-ownership or database-integrity assertion.",
+      "from": "carddemo.CardholderReference",
+      "to": "carddemo.Customer",
+      "from_properties": [
+        "XREF-CUST-ID"
+      ],
+      "to_properties": [
+        "CUST-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT03Y.cpy",
+          "start_line": 4,
+          "end_line": 7,
+          "excerpt_sha256": "ebb37a9da5d3128a7b142ad2a4be380ea5de7e99d0e64d27bb2e2603dca4c8ac",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L4-L7"
+        },
+        {
+          "path": "app/cpy/CVCUS01Y.cpy",
+          "start_line": 4,
+          "end_line": 5,
+          "excerpt_sha256": "fce7dd2a5dec71ac6eb820be4e52a5876baef058090978850169246283f2402e",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVCUS01Y.cpy#L4-L5"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.reference_account",
+      "label": "Cross-reference identifies account",
+      "description": "Conceptual association through explicit identifier fields; no legal-ownership or database-integrity assertion.",
+      "from": "carddemo.CardholderReference",
+      "to": "carddemo.Account",
+      "from_properties": [
+        "XREF-ACCT-ID"
+      ],
+      "to_properties": [
+        "ACCT-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVACT03Y.cpy",
+          "start_line": 4,
+          "end_line": 7,
+          "excerpt_sha256": "ebb37a9da5d3128a7b142ad2a4be380ea5de7e99d0e64d27bb2e2603dca4c8ac",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L4-L7"
+        },
+        {
+          "path": "app/cpy/CVACT01Y.cpy",
+          "start_line": 4,
+          "end_line": 5,
+          "excerpt_sha256": "1466ef868e663f41ce9ea71051217118ecd97e8595bb401986ff998fb065dacb",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy#L4-L5"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.daily_resolves_reference",
+      "label": "Daily transaction looks up cross-reference",
+      "description": "CBTRN02C uses the daily card number as XREF-FILE lookup key.",
+      "from": "carddemo.DailyTransaction",
+      "to": "carddemo.CardholderReference",
+      "from_properties": [
+        "DALYTRAN-CARD-NUM"
+      ],
+      "to_properties": [
+        "XREF-CARD-NUM"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "source-lookup",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 380,
+          "end_line": 392,
+          "excerpt_sha256": "40a1459c961a4b66305b67de0d51632ad724ded5e7f8e341900593c1bc1b83b2",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L380-L392"
+        },
+        {
+          "path": "app/cpy/CVTRA06Y.cpy",
+          "start_line": 15,
+          "end_line": 15,
+          "excerpt_sha256": "02e8080460786ee9fcc663f73dfa6118e0aa838c74219af5335ae85438e327c8",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA06Y.cpy#L15-L15"
+        },
+        {
+          "path": "app/cpy/CVACT03Y.cpy",
+          "start_line": 5,
+          "end_line": 5,
+          "excerpt_sha256": "3288dfe24e28ce4e74630c44138b5da6c865bfe3a2d1601a501fcf30008c848d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT03Y.cpy#L5-L5"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.transaction_card",
+      "label": "Transaction identifies card",
+      "description": "Card-number association; Transaction carries no direct account identifier.",
+      "from": "carddemo.Transaction",
+      "to": "carddemo.Card",
+      "from_properties": [
+        "TRAN-CARD-NUM"
+      ],
+      "to_properties": [
+        "CARD-NUM"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA05Y.cpy",
+          "start_line": 15,
+          "end_line": 15,
+          "excerpt_sha256": "f8363aaa4ebd289a8b98b2bde3e44ed8530440a370458426854077940cc194b0",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L15-L15"
+        },
+        {
+          "path": "app/cpy/CVACT02Y.cpy",
+          "start_line": 5,
+          "end_line": 6,
+          "excerpt_sha256": "1b3e49711f6bb40cdac9fb0a37c798a33194a6114a3c8c81d9695dd5461a1376",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT02Y.cpy#L5-L6"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.daily_transaction",
+      "label": "Accepted daily data becomes transaction",
+      "description": "Posting copies input fields, replaces processing timestamp and then performs writes; relation is conditional on the posting path.",
+      "from": "carddemo.DailyTransaction",
+      "to": "carddemo.Transaction",
+      "from_properties": [
+        "DALYTRAN-ID"
+      ],
+      "to_properties": [
+        "TRAN-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conditional-derivation",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 208,
+          "end_line": 216,
+          "excerpt_sha256": "e64ec035893165ef9ba0481fa5bd4da334e9751fd40300ef514312b3e267805f",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L208-L216"
+        },
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 424,
+          "end_line": 444,
+          "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L424-L444"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.transaction_type",
+      "label": "Transaction has type",
+      "description": "Conceptual type lookup; batch validation in this slice does not establish reference-data existence.",
+      "from": "carddemo.Transaction",
+      "to": "carddemo.TransactionType",
+      "from_properties": [
+        "TRAN-TYPE-CD"
+      ],
+      "to_properties": [
+        "TRAN-TYPE"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA05Y.cpy",
+          "start_line": 5,
+          "end_line": 7,
+          "excerpt_sha256": "69137970a69131a56680afb51eb3d6815ff77f3bf641e59e1eaee9d9e0e3e523",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L5-L7"
+        },
+        {
+          "path": "app/cpy/CVTRA03Y.cpy",
+          "start_line": 4,
+          "end_line": 6,
+          "excerpt_sha256": "7583045a55ff3abdaddddcfaff0307a08b2927ecf6b8120caf2e6766df02461e",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA03Y.cpy#L4-L6"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.transaction_category",
+      "label": "Transaction has composite category",
+      "description": "Pair type and category; do not join on category alone.",
+      "from": "carddemo.Transaction",
+      "to": "carddemo.TransactionCategory",
+      "from_properties": [
+        "TRAN-TYPE-CD",
+        "TRAN-CAT-CD"
+      ],
+      "to_properties": [
+        "TRAN-TYPE-CD",
+        "TRAN-CAT-CD"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA05Y.cpy",
+          "start_line": 5,
+          "end_line": 7,
+          "excerpt_sha256": "69137970a69131a56680afb51eb3d6815ff77f3bf641e59e1eaee9d9e0e3e523",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA05Y.cpy#L5-L7"
+        },
+        {
+          "path": "app/cpy/CVTRA04Y.cpy",
+          "start_line": 4,
+          "end_line": 8,
+          "excerpt_sha256": "a4a3e555322c47bf57879cb0be536b617aead581bbaaffa475b404b4c4198c0d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L4-L8"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.category_type",
+      "label": "Category belongs to type",
+      "description": "Reference-data hierarchy suggested by the composite category key.",
+      "from": "carddemo.TransactionCategory",
+      "to": "carddemo.TransactionType",
+      "from_properties": [
+        "TRAN-TYPE-CD"
+      ],
+      "to_properties": [
+        "TRAN-TYPE"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA04Y.cpy",
+          "start_line": 4,
+          "end_line": 8,
+          "excerpt_sha256": "a4a3e555322c47bf57879cb0be536b617aead581bbaaffa475b404b4c4198c0d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L4-L8"
+        },
+        {
+          "path": "app/cpy/CVTRA03Y.cpy",
+          "start_line": 4,
+          "end_line": 6,
+          "excerpt_sha256": "7583045a55ff3abdaddddcfaff0307a08b2927ecf6b8120caf2e6766df02461e",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA03Y.cpy#L4-L6"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.balance_account",
+      "label": "Category balance refers to account",
+      "description": "Posting builds the balance key from the resolved account; interest processing reads the account by this identifier.",
+      "from": "carddemo.CategoryBalance",
+      "to": "carddemo.Account",
+      "from_properties": [
+        "TRANCAT-ACCT-ID"
+      ],
+      "to_properties": [
+        "ACCT-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "source-lookup",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 467,
+          "end_line": 471,
+          "excerpt_sha256": "182472fa0c7a73a176fbc21f6ef5b0e98e161670060b29112e60aaaec7fb316c",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L467-L471"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 201,
+          "end_line": 205,
+          "excerpt_sha256": "866d5fec0f0c0181e00994e1e39ff3618c850753129318818f58016897820c6a",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L201-L205"
+        },
+        {
+          "path": "app/cpy/CVTRA01Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "c16fa8ec57ea40db9d97158ee4468c4516ecf1f35068a9881b518937923a1ced",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L4-L9"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.balance_category",
+      "label": "Category balance is classified by type and category",
+      "description": "Composite category association, without proof that each reference record exists.",
+      "from": "carddemo.CategoryBalance",
+      "to": "carddemo.TransactionCategory",
+      "from_properties": [
+        "TRANCAT-TYPE-CD",
+        "TRANCAT-CD"
+      ],
+      "to_properties": [
+        "TRAN-TYPE-CD",
+        "TRAN-CAT-CD"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA01Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "c16fa8ec57ea40db9d97158ee4468c4516ecf1f35068a9881b518937923a1ced",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA01Y.cpy#L4-L9"
+        },
+        {
+          "path": "app/cpy/CVTRA04Y.cpy",
+          "start_line": 4,
+          "end_line": 8,
+          "excerpt_sha256": "a4a3e555322c47bf57879cb0be536b617aead581bbaaffa475b404b4c4198c0d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L4-L8"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.account_disclosure",
+      "label": "Account group participates in rate selection",
+      "description": "This is only the group part of a rate key; type/category come from CategoryBalance. DEFAULT is used on the documented missing-key branch.",
+      "from": "carddemo.Account",
+      "to": "carddemo.DisclosureGroup",
+      "from_properties": [
+        "ACCT-GROUP-ID"
+      ],
+      "to_properties": [
+        "DIS-ACCT-GROUP-ID"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "partial-key-lookup",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 210,
+          "end_line": 213,
+          "excerpt_sha256": "26541b062d65000820e1e6f6bb7edf8ff071f4e163d7bfcbecb13bdd95d2aa80",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L210-L213"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 436,
+          "end_line": 439,
+          "excerpt_sha256": "6dc037b0f7bfb3beeb27baad30f609e0cd2fa1caa72579c7d8a05881f7988aae",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L436-L439"
+        },
+        {
+          "path": "app/cpy/CVTRA02Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "c76eb408c4c79cdff17cb8c3037b839cf692233365a0c3045bd1168174162227",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L4-L9"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.balance_disclosure",
+      "label": "Balance type/category participates in rate selection",
+      "description": "This is only the type/category part of a disclosure key; account group is supplied independently.",
+      "from": "carddemo.CategoryBalance",
+      "to": "carddemo.DisclosureGroup",
+      "from_properties": [
+        "TRANCAT-TYPE-CD",
+        "TRANCAT-CD"
+      ],
+      "to_properties": [
+        "DIS-TRAN-TYPE-CD",
+        "DIS-TRAN-CAT-CD"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "partial-key-lookup",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 210,
+          "end_line": 213,
+          "excerpt_sha256": "26541b062d65000820e1e6f6bb7edf8ff071f4e163d7bfcbecb13bdd95d2aa80",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L210-L213"
+        },
+        {
+          "path": "app/cpy/CVTRA02Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "c76eb408c4c79cdff17cb8c3037b839cf692233365a0c3045bd1168174162227",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L4-L9"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.link.disclosure_category",
+      "label": "Disclosure record refers to composite category",
+      "description": "Conceptual association; no enforced reference-data constraint is inferred.",
+      "from": "carddemo.DisclosureGroup",
+      "to": "carddemo.TransactionCategory",
+      "from_properties": [
+        "DIS-TRAN-TYPE-CD",
+        "DIS-TRAN-CAT-CD"
+      ],
+      "to_properties": [
+        "TRAN-TYPE-CD",
+        "TRAN-CAT-CD"
+      ],
+      "cardinality": "unvalidated",
+      "link_kind": "conceptual-key-join",
+      "epistemic_status": "inferred",
+      "evidence": [
+        {
+          "path": "app/cpy/CVTRA02Y.cpy",
+          "start_line": 4,
+          "end_line": 9,
+          "excerpt_sha256": "c76eb408c4c79cdff17cb8c3037b839cf692233365a0c3045bd1168174162227",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA02Y.cpy#L4-L9"
+        },
+        {
+          "path": "app/cpy/CVTRA04Y.cpy",
+          "start_line": 4,
+          "end_line": 8,
+          "excerpt_sha256": "a4a3e555322c47bf57879cb0be536b617aead581bbaaffa475b404b4c4198c0d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVTRA04Y.cpy#L4-L8"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "carddemo.action.ValidateDaily",
+      "label": "Validate daily transaction",
+      "description": "Resolve card reference and account, then apply the actual limit and expiry comparisons.",
+      "inputs": [
+        "carddemo.DailyTransaction",
+        "carddemo.CardholderReference",
+        "carddemo.Account"
+      ],
+      "outputs": [
+        "carddemo.DailyTransaction"
+      ],
+      "rule_ids": [
+        "carddemo.rule.posting_gate",
+        "carddemo.rule.xref_missing",
+        "carddemo.rule.account_missing",
+        "carddemo.rule.credit_limit",
+        "carddemo.rule.expiry"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Read cross-reference by daily card number",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 380,
+              "end_line": 392,
+              "excerpt_sha256": "40a1459c961a4b66305b67de0d51632ad724ded5e7f8e341900593c1bc1b83b2",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L380-L392"
+            }
+          ]
+        },
+        {
+          "operation": "Read account and compare limit/expiry",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 393,
+              "end_line": 422,
+              "excerpt_sha256": "91252361c22ac9c2902c8fcd67187d3d32975debd2f56f5485a13c1c60d87554",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L393-L422"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 370,
+          "end_line": 423,
+          "excerpt_sha256": "465ca94bb9a9c236bbfd472d4d01dcf73ec88da0e840fec107db8a15da624617",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L370-L423"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.PostBatch",
+      "label": "Post accepted daily transaction",
+      "description": "Describe the sequential batch posting path. Outputs denote affected record types, not confirmed durable states.",
+      "inputs": [
+        "carddemo.DailyTransaction",
+        "carddemo.CardholderReference",
+        "carddemo.Account",
+        "carddemo.CategoryBalance"
+      ],
+      "outputs": [
+        "carddemo.Transaction",
+        "carddemo.Account",
+        "carddemo.CategoryBalance"
+      ],
+      "rule_ids": [
+        "carddemo.rule.posting_gate",
+        "carddemo.rule.copy_transaction",
+        "carddemo.rule.category_update",
+        "carddemo.rule.signed_balance",
+        "carddemo.rule.posting_order",
+        "carddemo.rule.rewrite_failure"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Copy daily record fields",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 425,
+              "end_line": 438,
+              "excerpt_sha256": "6e44168f80bd33e192eabe85fa91939d4cd348f5a86eb24ea1cd307183111bd1",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L425-L438"
+            }
+          ]
+        },
+        {
+          "operation": "Update category balance",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 440,
+              "end_line": 440,
+              "excerpt_sha256": "6eae521b5f68141da9efec127498350ced2c57ce4ce7461210ae9d7155bf9d69",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L440-L440"
+            }
+          ]
+        },
+        {
+          "operation": "Update account",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 441,
+              "end_line": 441,
+              "excerpt_sha256": "34b08b66b78b88c6735d67cc915ba362c38164f7dabf576b04ff7509bcaa68c2",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L441-L441"
+            }
+          ]
+        },
+        {
+          "operation": "Write transaction",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 442,
+              "end_line": 442,
+              "excerpt_sha256": "f0d2aae9c550805806fd2802cb755f319c6e66fabb3695cd65e81b0b71c3dd83",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L442-L442"
+            },
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 562,
+              "end_line": 578,
+              "excerpt_sha256": "503ce24f7261c9196abd0eb25ccc0384a2210c8994e78df4f9169a8af628eeb7",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L562-L578"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 424,
+          "end_line": 444,
+          "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L424-L444"
+        },
+        {
+          "path": "app/jcl/POSTTRAN.jcl",
+          "start_line": 23,
+          "end_line": 42,
+          "excerpt_sha256": "c669dee8caf6b1ce2f2d91b7a7ff37225669cc108c71be0461cfcd7f0b3ebc84",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/jcl/POSTTRAN.jcl#L23-L42"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.RejectDaily",
+      "label": "Write rejected daily transaction",
+      "description": "Write a separate rejection record containing input plus failure code/description. The rejection output layout is outside the modeled object catalogue, so outputs contains no modeled type.",
+      "inputs": [
+        "carddemo.DailyTransaction"
+      ],
+      "outputs": [],
+      "rule_ids": [
+        "carddemo.rule.posting_gate",
+        "carddemo.rule.reject_record"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Copy input and validation trailer",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 445,
+              "end_line": 450,
+              "excerpt_sha256": "d1b85e21d8a2fd3ec3f450cd69ae1f39d94c548a6ec626c9ebb2e3be42abb00e",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L445-L450"
+            }
+          ]
+        },
+        {
+          "operation": "Write rejection output and inspect file status",
+          "evidence": [
+            {
+              "path": "app/cbl/CBTRN02C.cbl",
+              "start_line": 451,
+              "end_line": 464,
+              "excerpt_sha256": "8d1472f4819973957ef80157432abe0bd43b721d4dadc28f50f9c94e30d4b567",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L451-L464"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 445,
+          "end_line": 464,
+          "excerpt_sha256": "cf519b8548520a0ef77dda7cb139d4e96bed2c27479f788d711105822b73cb24",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L445-L464"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.AccrueInterest",
+      "label": "Calculate and record monthly interest",
+      "description": "Read rate for category balance, calculate amount, emit system transaction, and update account at the source-defined boundaries.",
+      "inputs": [
+        "carddemo.Account",
+        "carddemo.CategoryBalance",
+        "carddemo.DisclosureGroup",
+        "carddemo.CardholderReference"
+      ],
+      "outputs": [
+        "carddemo.Transaction",
+        "carddemo.Account"
+      ],
+      "rule_ids": [
+        "carddemo.rule.rate_fallback",
+        "carddemo.rule.monthly_interest",
+        "carddemo.rule.interest_output",
+        "carddemo.rule.interest_account",
+        "carddemo.rule.fees_stub"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Select disclosure rate",
+          "evidence": [
+            {
+              "path": "app/cbl/CBACT04C.cbl",
+              "start_line": 210,
+              "end_line": 217,
+              "excerpt_sha256": "0334fe376fc5860bae3bd5cf99eccd1a4e42523520d48695fcb6cebd419ba205",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L210-L217"
+            },
+            {
+              "path": "app/cbl/CBACT04C.cbl",
+              "start_line": 415,
+              "end_line": 459,
+              "excerpt_sha256": "f3f76a5694a8ec481aff4fc5e706dadfd661f653e0c61212d1691392aa389f58",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L415-L459"
+            }
+          ]
+        },
+        {
+          "operation": "Compute category interest and emit transaction",
+          "evidence": [
+            {
+              "path": "app/cbl/CBACT04C.cbl",
+              "start_line": 462,
+              "end_line": 500,
+              "excerpt_sha256": "13fab381a1a3396cf4b69507f4b12bb5c02ed3487119897a78115b4df6eac345",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L462-L500"
+            }
+          ]
+        },
+        {
+          "operation": "Update account/reset cycles at boundary or EOF",
+          "evidence": [
+            {
+              "path": "app/cbl/CBACT04C.cbl",
+              "start_line": 188,
+              "end_line": 221,
+              "excerpt_sha256": "2cc97822ab2205c1d0b614f44e5c1932945e7e06907093a1d1f968fa250fd53b",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L188-L221"
+            },
+            {
+              "path": "app/cbl/CBACT04C.cbl",
+              "start_line": 350,
+              "end_line": 369,
+              "excerpt_sha256": "ae89b5ec853e833ac15a6b2b989981a7af6f5a6d974b5170b21c03bda43b6eb7",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L350-L369"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 188,
+          "end_line": 221,
+          "excerpt_sha256": "2cc97822ab2205c1d0b614f44e5c1932945e7e06907093a1d1f968fa250fd53b",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L188-L221"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 350,
+          "end_line": 369,
+          "excerpt_sha256": "ae89b5ec853e833ac15a6b2b989981a7af6f5a6d974b5170b21c03bda43b6eb7",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L350-L369"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 462,
+          "end_line": 520,
+          "excerpt_sha256": "380f40a5c2b86bf5b5566f131c8755a96a1d8d50a11624027755cff006c59fef",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L462-L520"
+        },
+        {
+          "path": "app/jcl/INTCALC.jcl",
+          "start_line": 22,
+          "end_line": 41,
+          "excerpt_sha256": "320c8f53eab594f30c90c1b10d9188a8e7a0f55899ab73613390347c3ef1b892",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/jcl/INTCALC.jcl#L22-L41"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.AddOnline",
+      "label": "Add transaction online",
+      "description": "Write the shared transaction layout from screen input, preserving the distinction from batch posting.",
+      "inputs": [
+        "carddemo.CardholderReference"
+      ],
+      "outputs": [
+        "carddemo.Transaction"
+      ],
+      "rule_ids": [
+        "carddemo.rule.online_entry"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Allocate last ID plus one and populate transaction",
+          "evidence": [
+            {
+              "path": "app/cbl/COTRN02C.cbl",
+              "start_line": 442,
+              "end_line": 465,
+              "excerpt_sha256": "893ebf3f1b3274765b6830b409aa544ac6f772742295e44457e7583735d81974",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L442-L465"
+            }
+          ]
+        },
+        {
+          "operation": "CICS WRITE with response handling",
+          "evidence": [
+            {
+              "path": "app/cbl/COTRN02C.cbl",
+              "start_line": 466,
+              "end_line": 466,
+              "excerpt_sha256": "9d6f1749c8414cb01f04ddb3abf73f04fa34db3c1570ce9b2c53d470c441d977",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L466-L466"
+            },
+            {
+              "path": "app/cbl/COTRN02C.cbl",
+              "start_line": 711,
+              "end_line": 750,
+              "excerpt_sha256": "a43f552712ba478b0035a2bb9c75bd7cb619185aa8eb8a9bc369b8955c95fdbf",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L711-L750"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/COTRN02C.cbl",
+          "start_line": 442,
+          "end_line": 466,
+          "excerpt_sha256": "77e22e46e0e93bfa486b1fa00bd2f07bb0dc6f7a7aecabaa29dcb83a037cd468",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L442-L466"
+        },
+        {
+          "path": "app/cbl/COTRN02C.cbl",
+          "start_line": 711,
+          "end_line": 750,
+          "excerpt_sha256": "a43f552712ba478b0035a2bb9c75bd7cb619185aa8eb8a9bc369b8955c95fdbf",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L711-L750"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.PayBill",
+      "label": "Record full card balance payment",
+      "description": "Describe local bill-payment transaction write and account subtraction; no external funding, settlement or SEPA transmission is established.",
+      "inputs": [
+        "carddemo.Account",
+        "carddemo.CardholderReference"
+      ],
+      "outputs": [
+        "carddemo.Transaction",
+        "carddemo.Account"
+      ],
+      "rule_ids": [
+        "carddemo.rule.bill_payment",
+        "carddemo.rule.bill_write_failure"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "Check positive balance and confirmation",
+          "evidence": [
+            {
+              "path": "app/cbl/COBIL00C.cbl",
+              "start_line": 197,
+              "end_line": 211,
+              "excerpt_sha256": "cf25cb2d43829d81febca91d012f4d06feb566ead08fcabba1dd072166d49870",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L197-L211"
+            }
+          ]
+        },
+        {
+          "operation": "Populate payment transaction",
+          "evidence": [
+            {
+              "path": "app/cbl/COBIL00C.cbl",
+              "start_line": 212,
+              "end_line": 232,
+              "excerpt_sha256": "717c5a24964140ada3165f02e79dae77a1e2a0e86498567ad61400620c87f38f",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L212-L232"
+            }
+          ]
+        },
+        {
+          "operation": "Write transaction then subtract and rewrite account",
+          "evidence": [
+            {
+              "path": "app/cbl/COBIL00C.cbl",
+              "start_line": 233,
+              "end_line": 235,
+              "excerpt_sha256": "805fb026550c48a17ccc807183c9b7972d11b16bcb9b5dee3111debb638d9c5a",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L233-L235"
+            },
+            {
+              "path": "app/cbl/COBIL00C.cbl",
+              "start_line": 510,
+              "end_line": 547,
+              "excerpt_sha256": "9275ce3a2085a8788129c3d1b49daebd43ac0c857a6d987671dda4f88e738105",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L510-L547"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 197,
+          "end_line": 235,
+          "excerpt_sha256": "bc434b1555c3446e9894c5467e9939d87939c8a721c5ac6ddf9c6bcae8a52155",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L197-L235"
+        },
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 379,
+          "end_line": 404,
+          "excerpt_sha256": "cd45fad484a78cf549159423ca03040d9a2195363bf5357d5db37b6990349e99",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L379-L404"
+        },
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 510,
+          "end_line": 547,
+          "excerpt_sha256": "9275ce3a2085a8788129c3d1b49daebd43ac0c857a6d987671dda4f88e738105",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L510-L547"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.action.Authenticate",
+      "label": "Read application login",
+      "description": "Describe source-level user lookup and credential comparison without executing authentication or exposing credential values.",
+      "inputs": [
+        "carddemo.ApplicationUser"
+      ],
+      "outputs": [
+        "carddemo.ApplicationUser"
+      ],
+      "rule_ids": [
+        "carddemo.rule.login"
+      ],
+      "execution_mode": "descriptive-only",
+      "epistemic_status": "observed",
+      "steps": [
+        {
+          "operation": "CICS READ by supplied user ID",
+          "evidence": [
+            {
+              "path": "app/cbl/COSGN00C.cbl",
+              "start_line": 209,
+              "end_line": 219,
+              "excerpt_sha256": "750c70f01914c924692c60f2165d211cdae7a40904c2aa671f4d6a923225ac00",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COSGN00C.cbl#L209-L219"
+            }
+          ]
+        },
+        {
+          "operation": "Compare credential and choose menu",
+          "evidence": [
+            {
+              "path": "app/cbl/COSGN00C.cbl",
+              "start_line": 221,
+              "end_line": 246,
+              "excerpt_sha256": "9b46af8c21eb6f4a2705a1249da85d71a9449cb79abb0bfea5b67fd68015e91d",
+              "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COSGN00C.cbl#L221-L246"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/cbl/COSGN00C.cbl",
+          "start_line": 209,
+          "end_line": 246,
+          "excerpt_sha256": "62436df6dad145f0873b158975ca66fcec5ee958ba263b80a4b193ce8aabb03d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COSGN00C.cbl#L209-L246"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "carddemo.rule.posting_gate",
+      "label": "Batch acceptance gate",
+      "description": "After per-record validation state is cleared, validation reason zero selects posting; a nonzero reason selects the reject writer.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 202,
+          "end_line": 216,
+          "excerpt_sha256": "cd214da9a6197c0332dd650891bfde344ee9bdae3976c04f4f4cc66f88a02ec2",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L202-L216"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.xref_missing",
+      "label": "Missing card cross-reference",
+      "description": "XREF-FILE invalid key sets reason 100; account lookup is performed only while validation reason remains zero.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 370,
+          "end_line": 393,
+          "excerpt_sha256": "2153aa5eb5f89c9428f0c23c1c667e0548b508ae5a1b76f94c368ae79a72ab36",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L370-L393"
+        }
+      ],
+      "failure_code": "100"
+    },
+    {
+      "id": "carddemo.rule.account_missing",
+      "label": "Missing account",
+      "description": "ACCOUNT-FILE invalid key sets reason 101.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 394,
+          "end_line": 401,
+          "excerpt_sha256": "662105d5603d5fb077552234ac903a1591fee01c597d19acb5ace3c96a98059b",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L394-L401"
+        }
+      ],
+      "failure_code": "101"
+    },
+    {
+      "id": "carddemo.rule.credit_limit",
+      "label": "Cycle-based limit comparison",
+      "description": "The temporary balance is cycle credit minus cycle debit plus daily amount. A credit limit below that result sets reason 102. This is not a current-balance comparison and debit is not normalized to an absolute amount.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 403,
+          "end_line": 413,
+          "excerpt_sha256": "ab0d538ef9f7636b3efc8e2ef0c13f04c97c537ca95efdb47dd6dacce0d8dc29",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L403-L413"
+        }
+      ],
+      "expression": "ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT <= ACCT-CREDIT-LIMIT",
+      "failure_code": "102"
+    },
+    {
+      "id": "carddemo.rule.expiry",
+      "label": "Expiry comparison and reason overwrite",
+      "description": "The account expiration text is compared with DALYTRAN-ORIG-TS(1:10). If smaller, reason 103 is set, after the limit check, so it can overwrite reason 102. Calendar validity is not established.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 407,
+          "end_line": 422,
+          "excerpt_sha256": "0088390b41b175445f65da3f589dda65a484be013c038dbd0cc44bd6c24d1ec0",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L407-L422"
+        }
+      ],
+      "failure_code": "103"
+    },
+    {
+      "id": "carddemo.rule.copy_transaction",
+      "label": "Daily fields and processing timestamp",
+      "description": "Posting copies daily identity, codes, amount, merchant, card and origin timestamp fields; processing timestamp comes from Z-GET-DB2-FORMAT-TIMESTAMP.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 424,
+          "end_line": 444,
+          "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L424-L444"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.category_update",
+      "label": "Create or add to category balance",
+      "description": "Category key is resolved account plus daily type/category. Missing-key state selects initialize-and-write; otherwise the daily signed amount is added and the record rewritten.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 467,
+          "end_line": 510,
+          "excerpt_sha256": "d272cdfe033e94d2486efcd0a703132ff4ece769cc8c05d75c15f3415cd7b03b",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L467-L510"
+        },
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 526,
+          "end_line": 528,
+          "excerpt_sha256": "fe33c75d8c2b2f859ec36c7f0fcaf616b245b327450727d8804659412442875d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L526-L528"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.signed_balance",
+      "label": "Signed account and cycle additions",
+      "description": "Posting adds DALYTRAN-AMT to ACCT-CURR-BAL. Amount >= zero is added to the credit-named cycle accumulator; a negative amount is added directly to the debit-named accumulator.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 545,
+          "end_line": 554,
+          "excerpt_sha256": "aee660023ea9804ece1180548a50a31ea07d20f11c2d24c359c39629e04cf871",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L545-L554"
+        }
+      ],
+      "expression": "current_balance += amount; if amount >= 0: cycle_credit += amount; else: cycle_debit += amount"
+    },
+    {
+      "id": "carddemo.rule.posting_order",
+      "label": "Category then account then transaction",
+      "description": "The posting paragraph performs category update, account update, then transaction write in that order. These sequential statements do not establish all-or-nothing persistence.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 424,
+          "end_line": 444,
+          "excerpt_sha256": "9a3b464f459f193669b0e79d33c2a705754daa7ca1e585097e98634af45201ae",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L424-L444"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.rewrite_failure",
+      "label": "Account rewrite failure has a late validation code",
+      "description": "Account REWRITE invalid key sets reason 109. The posting paragraph next performs the transaction writer without rechecking that validation reason at the call site; rollback and reconciliation remain unproven.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 440,
+          "end_line": 442,
+          "excerpt_sha256": "8298169f82f685943e045e17deaea6a33743c6bdaf178b727f44ced941f19891",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L440-L442"
+        },
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 545,
+          "end_line": 560,
+          "excerpt_sha256": "33b2504fcaed2427782412ba716a08d1194243d05ebf5f64d2eb8fe5c4da1645",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L545-L560"
+        }
+      ],
+      "failure_code": "109"
+    },
+    {
+      "id": "carddemo.rule.reject_record",
+      "label": "Reject record preserves input and validation trailer",
+      "description": "The reject writer copies the daily record plus the validation trailer into a separate output record and writes it. It does not post an accepted transaction.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBTRN02C.cbl",
+          "start_line": 445,
+          "end_line": 464,
+          "excerpt_sha256": "cf519b8548520a0ef77dda7cb139d4e96bed2c27479f788d711105822b73cb24",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl#L445-L464"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.rate_fallback",
+      "label": "Missing disclosure rate uses DEFAULT group",
+      "description": "Rate key uses account group plus balance type/category. Status 23 changes the group key to DEFAULT and retries; the default-read path requires status 00 or invokes the abend routine.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 210,
+          "end_line": 217,
+          "excerpt_sha256": "0334fe376fc5860bae3bd5cf99eccd1a4e42523520d48695fcb6cebd419ba205",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L210-L217"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 415,
+          "end_line": 459,
+          "excerpt_sha256": "f3f76a5694a8ec481aff4fc5e706dadfd661f653e0c61212d1691392aa389f58",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L415-L459"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.monthly_interest",
+      "label": "Monthly interest expression",
+      "description": "For a nonzero disclosure rate, the routine computes category balance times rate divided by 1200, accumulates it and calls the interest transaction writer. Preserve COBOL receiving-field precision; this is not a tested APR or day-count implementation.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 210,
+          "end_line": 217,
+          "excerpt_sha256": "0334fe376fc5860bae3bd5cf99eccd1a4e42523520d48695fcb6cebd419ba205",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L210-L217"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 462,
+          "end_line": 468,
+          "excerpt_sha256": "ae9d2f2ccf3b930e97ddd851b11f4af128052b10951fdd8ced97975a0e4900de",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L462-L468"
+        }
+      ],
+      "expression": "WS-MONTHLY-INT = (TRAN-CAT-BAL * DIS-INT-RATE) / 1200"
+    },
+    {
+      "id": "carddemo.rule.interest_output",
+      "label": "Interest transaction is separate sequential output",
+      "description": "Interest writer sets type 01, numeric category 05 (four-digit field), source System and the computed amount, then writes its transaction output. INTCALC binds TRANSACT to SYSTRAN(+1), not directly to the online transaction master.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 473,
+          "end_line": 500,
+          "excerpt_sha256": "5924988d09536195a4b1e0c4347d0e1392093f2fb6e3a313e7853c46d6fbd2c7",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L473-L500"
+        },
+        {
+          "path": "app/jcl/INTCALC.jcl",
+          "start_line": 22,
+          "end_line": 41,
+          "excerpt_sha256": "320c8f53eab594f30c90c1b10d9188a8e7a0f55899ab73613390347c3ef1b892",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/jcl/INTCALC.jcl#L22-L41"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.interest_account",
+      "label": "Interest account update and cycle reset",
+      "description": "1050-UPDATE-ACCOUNT adds accumulated interest to current balance, zeros both cycle accumulators and rewrites the account. Its calls occur at account boundaries and in the EOF branch; exactly-once processing and restart safety are unverified.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 188,
+          "end_line": 221,
+          "excerpt_sha256": "2cc97822ab2205c1d0b614f44e5c1932945e7e06907093a1d1f968fa250fd53b",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L188-L221"
+        },
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 350,
+          "end_line": 369,
+          "excerpt_sha256": "ae89b5ec853e833ac15a6b2b989981a7af6f5a6d974b5170b21c03bda43b6eb7",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L350-L369"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.fees_stub",
+      "label": "Fee routine is a stub",
+      "description": "1400-COMPUTE-FEES contains only an implementation comment and EXIT; its name and the JCL comment are not evidence of fee calculation.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/CBACT04C.cbl",
+          "start_line": 518,
+          "end_line": 520,
+          "excerpt_sha256": "8db06f498458d7e2b5936a5c47e9194cfffe497f2c1d580353716aca471b8515",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT04C.cbl#L518-L520"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.online_entry",
+      "label": "Online entry writes a transaction record",
+      "description": "ADD-TRANSACTION browses the last ID, increments a numeric work field, copies entered fields and performs CICS WRITE keyed by TRAN-ID. No batch posting invocation or account update is established by this routine; uniqueness under concurrency is untested.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/COTRN02C.cbl",
+          "start_line": 442,
+          "end_line": 466,
+          "excerpt_sha256": "77e22e46e0e93bfa486b1fa00bd2f07bb0dc6f7a7aecabaa29dcb83a037cd468",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L442-L466"
+        },
+        {
+          "path": "app/cbl/COTRN02C.cbl",
+          "start_line": 711,
+          "end_line": 750,
+          "excerpt_sha256": "a43f552712ba478b0035a2bb9c75bd7cb619185aa8eb8a9bc369b8955c95fdbf",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COTRN02C.cbl#L711-L750"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.bill_payment",
+      "label": "Confirmed bill payment subtracts the balance",
+      "description": "On the confirmation branch after input/error checks, bill payment copies the full account current balance to a positive payment amount when balance is positive, writes type 02/category 0002, then subtracts TRAN-AMT and performs account rewrite. This is a local card-account action, not an external SEPA transfer.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 197,
+          "end_line": 235,
+          "excerpt_sha256": "bc434b1555c3446e9894c5467e9939d87939c8a721c5ac6ddf9c6bcae8a52155",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L197-L235"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.bill_write_failure",
+      "label": "Bill write response does not guard the following subtraction",
+      "description": "The CICS transaction writer handles NORMAL, DUPKEY/DUPREC and other responses. The caller subsequently subtracts and calls account update without a new error-flag test immediately after PERFORM. No successful commit or atomicity is claimed.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 230,
+          "end_line": 235,
+          "excerpt_sha256": "0ec358f92b7529cc66c0c1020673b9751fffc34eb827415dbeb3feb706201193",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L230-L235"
+        },
+        {
+          "path": "app/cbl/COBIL00C.cbl",
+          "start_line": 510,
+          "end_line": 547,
+          "excerpt_sha256": "9275ce3a2085a8788129c3d1b49daebd43ac0c857a6d987671dda4f88e738105",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBIL00C.cbl#L510-L547"
+        }
+      ]
+    },
+    {
+      "id": "carddemo.rule.login",
+      "label": "Application login compares credential field",
+      "description": "COSGN00C reads SEC-USER-DATA using the supplied user key. On response zero it compares password fields, copies user/role metadata and branches to admin or regular menu. This does not identify the user as Customer or establish production authentication controls.",
+      "epistemic_status": "observed",
+      "evidence": [
+        {
+          "path": "app/cbl/COSGN00C.cbl",
+          "start_line": 209,
+          "end_line": 246,
+          "excerpt_sha256": "62436df6dad145f0873b158975ca66fcec5ee958ba263b80a4b193ce8aabb03d",
+          "permalink": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COSGN00C.cbl#L209-L246"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Base app/cbl, app/cpy and app/jcl are inventoried; semantic annotation covers 11 domain copybooks, five programs and two jobs, not every program rule.",
+    "Optional IMS/DB2/MQ authorization and transaction-type extensions, BMS maps, CSD definitions, schedulers, data instances and runtime configuration are outside this semantic review.",
+    "Observed means a source declaration or operation, never proof of successful execution, durability, atomicity or compliance.",
+    "Inferred links are conceptual joins; referential integrity and instance cardinality are unvalidated.",
+    "Fixed-format continuations remain unsupported by the lexical index; cited ranges were separately read in their original source context.",
+    "No currency, IBAN, ISO/CBI/SEPA message conformance, GL double-entry, AML case lifecycle or regulatory submission is established by this slice.",
+    "Actions are descriptions; this package provides no executable financial API or Colab/CICS/VSAM runtime emulation."
+  ]
+}

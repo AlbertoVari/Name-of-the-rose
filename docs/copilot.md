@@ -1,6 +1,7 @@
-# Using the five Copilot profiles
+# Using the six Copilot profiles
 
-The project includes **Umberto**, **Peter**, **Satya**, **Boris**, and **Eric** in
+The project includes **Umberto**, **Peter**, **Satya**, **Boris**, **Eric**, and
+the read-only **Hegel** adviser in
 `.github/agents/`. They are repository-scoped role instructions. The Python CLI
 extracts and checks evidence without an LLM. Copilot supplies the interactive
 reasoning and, where the host supports it, actual agent delegation. This release
@@ -111,3 +112,23 @@ Configuration was checked against official documentation on **2026-10-18**:
 
 These are compatibility references, not a guarantee that every account, policy,
 model, or host exposes every capability.
+
+## AWS CardDemo
+
+Select **Peter** and use the `rose-carddemo` prompt, or ask:
+
+> Using model/carddemo/ontology.json, compare PostBatch, AddOnline,
+> AccrueInterest and PayBill. Show guards, signed amount effects, output datasets,
+> failure paths, source evidence and unresolved Italian/EU mappings.
+
+The shared instructions select CardDemo's independent model, source lock and
+standards crosswalk. An offline search is also available:
+
+```sh
+python -m rose query 'credit_limit' --model model/carddemo/ontology.json
+```
+
+The authored model has `carddemo.*` IDs. Discovery candidates remain unreviewed.
+Read [ontology scope](carddemo-ontology.md) and [review gates](carddemo-review.md)
+before treating an answer as accepted. This prompt has configuration checks;
+no live Copilot execution is asserted for the CardDemo increment.

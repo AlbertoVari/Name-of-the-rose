@@ -1,5 +1,10 @@
 # AWS CardDemo source ingestion (Python only)
 
+For the authored, hash-locked CardDemo semantic POC, start with
+[the ontology guide](carddemo-ontology.md). This page describes the separate
+discovery adapter. Discovery now requires clean `app/cbl`, `app/cpy` and
+`app/jcl` source directories, including no untracked source files.
+
 This optional adapter lets **Name-of-the-rose** produce a lexical evidence index
 from [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo)
 in a regular Python environment. **Google Colab is not required.**
@@ -61,3 +66,4 @@ Run the adapter's tests with:
 ```sh
 python3 -m unittest tests.test_carddemo -v
 ```
+

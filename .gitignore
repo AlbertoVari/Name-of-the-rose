@@ -3,5 +3,6 @@ __pycache__/
 *.egg-info/
 .venv/
 .upstream/
+.carddemo/
 dist/
 .DS_Store
