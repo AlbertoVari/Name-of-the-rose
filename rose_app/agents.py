@@ -103,7 +103,7 @@ def build_context(ds: Dataset, question: str, selected: list[str], role: str) ->
         raise AgentError("selection", "Attach at least one concept to ground the answer.")
     # Rank individual meaningful question tokens, rather than requiring a complete
     # natural-language question to match the deterministic CLI search verbatim.
-    stop = {"what", "which", "where", "when", "does", "this", "that", "with", "from", "have", "explain", "selected", "their", "remaining", "question"}
+    stop = set("the and for are how why can was were has not all any about into only what which where when does this that with from have explain selected their remaining question".split())
     terms = set(re.findall(r"[\w-]{3,}", question.casefold())) - stop
     ranked = []
     for identifier, record in ds.by_id.items():
@@ -216,9 +216,10 @@ def _interpret(text: str, request: dict) -> dict:
             refs.extend(cr)
         else:
             warnings.append("A claim's evidence references are malformed.")
-        if claim.get("classification") not in CLASSIFICATIONS:
+        classification = claim.get("classification")
+        if not isinstance(classification, str) or classification not in CLASSIFICATIONS:
             warnings.append("A claim has no recognized epistemic classification.")
-        if claim.get("classification") in {"observed", "inferred"} and not (isinstance(cr, list) and any(isinstance(i, str) and i in allowed for i in cr)):
+        if isinstance(classification, str) and classification in {"observed", "inferred"} and not (isinstance(cr, list) and any(isinstance(i, str) and i in allowed for i in cr)):
             warnings.append("An observed/inferred claim lacks a supplied evidence reference.")
     invalid = [i for i in refs if not isinstance(i, str) or i not in allowed]
     if invalid:
@@ -263,7 +264,8 @@ def run_agent(request: dict, settings: ModelSettings, client_factory=None) -> di
                    "request_id": request_id, "provider_response_id": getattr(response, "id", None),
                    "completed_at": datetime.now(timezone.utc).isoformat(),
                    "duration_seconds": round(time.monotonic() - started, 3),
-                   "profile_sha256": request["profile_sha256"], "fingerprint": request["fingerprint"],
+                   "profile_path": AGENTS[request["role"]], "profile_sha256": request["profile_sha256"],
+                   "shared_instructions_sha256": request["shared_instructions_sha256"], "fingerprint": request["fingerprint"],
                    "finish_reason": getattr(choices[0], "finish_reason", None),
                    "usage": {k: getattr(usage, k, None) for k in ("prompt_tokens", "completion_tokens", "total_tokens")},
                    "context": request["context"], "raw_response": text})

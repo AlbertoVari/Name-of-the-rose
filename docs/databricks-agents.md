@@ -138,6 +138,10 @@ HTTP transport, permission/quota failures and actual UI clicks. CI consumes no
 model quota. A real authenticated response in the deployed workspace remains the
 separate live acceptance gate.
 
+The dependency set pins Arrow 25.0.1 because the Databricks integration may
+resolve NumPy 1.x, whereas Arrow 26 requires NumPy 2. CI imports the table runtime
+and checks the installed dependency set before testing the staged app.
+
 The app explains failures: 403 means missing model permission; 404 indicates a
 missing model or incorrect API route; 429 indicates quota/rate limits. A timeout
 suggests checking readiness or narrowing the question. SDK retries are disabled;

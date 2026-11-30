@@ -244,6 +244,8 @@ def copilot(ds):
             request = prepare_request(ds, question, selected, role, settings)
             st.caption(f"{len(request['context']['annotations'])} evidence annotations · {ds.label} · source {ds.model['source']['commit'][:12]}")
             st.info("Ask selected agent sends this question and the attached evidence to your configured Databricks model. Each click uses model quota. The agent can explain and propose changes; no banking operations or repository tools run here.")
+            with st.expander("Preview model context"):
+                st.json(request["context"])
         else:
             st.info("Connect a Databricks model to enable agent answers. In the app's Settings → Resources, add a Model with resource key model, grant Can query (endpoint) or Can execute (Unity Gateway), and redeploy. Context downloads remain available.")
     except (AgentError, ValueError) as exc:

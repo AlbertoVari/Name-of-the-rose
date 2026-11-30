@@ -109,6 +109,15 @@ class AgentRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(AgentError, "no text answer"):
             run_agent(req, settings, lambda _: client)
 
+    def test_malformed_model_fields_are_flagged_without_crashing(self):
+        req, settings = self.request(); client = Mock()
+        client.chat.completions.create.return_value = completion(json.dumps({
+            "answer": "Review needed", "claims": [{"text": "claim", "classification": [], "evidence_refs": [{}]}],
+            "evidence_refs": [[], {}]}))
+        result = run_agent(req, settings, lambda _: client)
+        self.assertEqual([], result["valid_evidence_refs"])
+        self.assertTrue(result["warnings"])
+
     def test_provider_errors_and_credentials_are_not_exposed_or_retried(self):
         req, settings = self.request()
         for status, expected in ((403, "cannot query"), (404, "not found"), (429, "quota"), (500, "failed")):
