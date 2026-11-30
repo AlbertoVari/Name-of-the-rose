@@ -1,5 +1,16 @@
 # Release notes
 
+## Unreleased — Databricks Apps explorer
+
+- Rewrite the entry experience as a Streamlit app with eight exploration screens
+  over independently pinned CardDemo and VAULT-CBS datasets.
+- Add app runtime/health configuration, a port-aware launcher, pinned dependencies,
+  an allowlisted source package and Declarative Automation Bundle targets.
+- Retain the CLI, Copilot profiles, source checks and GnuCOBOL characterization;
+  expose recorded defects and institutional gaps without executing banking actions.
+- Test dataset isolation, package integrity, UI interactions, bundle schema and
+  packaged HTTP/browser behavior. No cloud resources are created by CI.
+
 ## Unreleased — authored AWS CardDemo ontology
 
 - Execute 20 GnuCOBOL scenarios against unchanged CardDemo posting/interest

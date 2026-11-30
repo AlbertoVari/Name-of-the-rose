@@ -30,7 +30,7 @@ jobs:
       - name: Install pinned Databricks CLI for offline schema checks
         uses: databricks/setup-cli@e1dad86b08f6ea07707aea128ec4bfa76af8db55
         with:
-          version: 'v1.28.0'
+          version: '1.28.0'
       - name: Check bundle schema without workspace credentials
         run: |
           databricks bundle schema > dist/bundle-schema.json
