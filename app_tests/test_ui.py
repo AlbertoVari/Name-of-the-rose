@@ -57,7 +57,7 @@ class ExplorerUITests(unittest.TestCase):
             app = self.app()
             app.radio(key="section").set_value("Copilot workspace").run()
             self.assertTrue(app.button(key="ask_agent").disabled)
-            self.assertTrue(any("Connect a Databricks model" in x.value for x in app.info))
+            self.assertTrue(any("Configure a model" in x.value for x in app.info))
 
     def test_selected_profile_runs_once_and_rerenders_do_not_reinvoke_it(self):
         client = Mock()
@@ -96,6 +96,26 @@ class ExplorerUITests(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertTrue(any("cannot query" in x.value for x in app.error))
             self.assertFalse(any("SECRET" in x.value for x in app.error))
+
+    def test_openai_profile_runs_on_click_and_key_is_not_rendered(self):
+        client = Mock()
+        client.responses.create.return_value = NS(id="resp-ui", status="completed", incomplete_details=None,
+            output_text=json.dumps({"answer": "OpenAI Eric reviewed Account", "claims": [], "evidence_refs": ["carddemo.Account"]}), usage=None)
+        with patch.dict(os.environ, {"ROSE_PROVIDER": "openai", "OPENAI_API_KEY": "test-only-secret", "OPENAI_MODEL": "gpt-4.1-mini"}), \
+             patch("rose_app.agents._new_client", return_value=client):
+            app = self.app()
+            app.radio(key="section").set_value("Copilot workspace").run()
+            app.selectbox(key="agent_role").select("Eric").run()
+            self.assertFalse(app.button(key="ask_agent").disabled)
+            self.assertTrue(any("OpenAI model" in x.value for x in app.caption))
+            client.responses.create.assert_not_called()
+            app.button(key="ask_agent").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("OpenAI Eric" in x.value for x in app.text))
+            self.assertNotIn("test-only-secret", str(app))
+            client.responses.create.assert_called_once()
+            app.run()
+            client.responses.create.assert_called_once()
 
 
 if __name__ == "__main__":

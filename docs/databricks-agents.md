@@ -12,6 +12,10 @@ packet. Neither changes the repository or invokes other agents from this UI.
 
 ## Configure an existing Databricks app
 
+**Using Streamlit Community Cloud with an OpenAI API key?** Follow
+[Streamlit deployment](streamlit-deployment.md) instead. The Databricks resource
+settings below apply only to apps hosted on Databricks.
+
 1. Open **Databricks Apps → your app → Settings → Resources → Add resource → Model**.
 2. Select an existing **chat** model:
    - **Unity Gateway:** choose a model service available to your workspace, such
@@ -25,8 +29,9 @@ packet. Neither changes the repository or invokes other agents from this UI.
 
 **Add the Model resource before redeploying this revision.** Databricks cannot
 resolve `valueFrom: model` when that resource is missing. Browsing locally or on
-another Streamlit host still works without `ROSE_MODEL`; the agent button then
-stays disabled and explains the required setup.
+another Streamlit host still works without a model; the agent button then stays
+disabled and explains both provider options. Direct OpenAI calls use Streamlit
+Secrets and do not require a Databricks Model resource.
 
 The app uses its automatically provided Databricks service-principal identity
 through `DatabricksOpenAI`. No personal access token or OpenAI API key belongs in

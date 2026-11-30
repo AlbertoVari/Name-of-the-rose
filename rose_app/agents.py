@@ -1,4 +1,4 @@
-"""Run one repository agent profile against a configured Databricks chat model.
+"""Run one repository agent profile against Databricks or the OpenAI API.
 
 The runtime has no file-writing, shell, banking, browsing or delegation tools.
 Imports of platform dependencies and all network activity are deferred to a run.
@@ -20,7 +20,7 @@ from .catalog import AGENTS, Dataset, agent_profile, context_packet, related_lin
 LOG = logging.getLogger(__name__)
 MAX_CONTEXT_CHARS = 40000
 CLASSIFICATIONS = {"observed", "inferred", "proposed", "unknown"}
-RUNTIME_CONTRACT = """You are running the selected Comberto repository agent on a Databricks LLM.
+RUNTIME_CONTRACT = """You are running the selected Comberto repository agent on a configured LLM.
 This host provides ONE read-only model invocation. No GitHub Copilot session is running.
 No tools, filesystem access, web retrieval, shell, edits, financial operations or agent
 delegation are available. Profile tool names and requests to read files describe other
@@ -57,20 +57,34 @@ class ModelSettings:
     max_tokens: int = 1536
     timeout_seconds: int = 90
     cooldown_seconds: int = 5
+    provider: str = "databricks"
 
 
 def model_settings(environ=None) -> ModelSettings | None:
     env = os.environ if environ is None else environ
-    model = env.get("ROSE_MODEL", "").strip()
-    if not model:
-        return None
+    provider = env.get("ROSE_PROVIDER", "auto").strip().lower()
+    if provider not in {"auto", "databricks", "openai"}:
+        raise AgentError("configuration", "ROSE_PROVIDER must be auto, databricks or openai.")
+    if provider == "auto":
+        # Existing Databricks bindings retain precedence over incidental API keys.
+        provider = "databricks" if env.get("ROSE_MODEL", "").strip() else "openai" if env.get("OPENAI_API_KEY", "").strip() or env.get("OPENAI_MODEL", "").strip() else "databricks"
+    if provider == "openai":
+        if not env.get("OPENAI_API_KEY", "").strip():
+            raise AgentError("configuration", "Add OPENAI_API_KEY in Streamlit App settings → Secrets, then save and reboot the app. Do not put the key in GitHub or chat.")
+        model = env.get("OPENAI_MODEL", "gpt-4.1-mini").strip()
+        api = "responses"
+    else:
+        model = env.get("ROSE_MODEL", "").strip()
+        if not model:
+            return None
+        api = env.get("ROSE_MODEL_API", "auto").strip().lower()
+        if api not in {"auto", "serving", "gateway"}:
+            raise AgentError("configuration", "ROSE_MODEL_API must be auto, serving or gateway.")
+        if api == "auto":
+            api = "gateway" if model.count(".") == 2 else "serving"
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,254}", model):
-        raise AgentError("configuration", "ROSE_MODEL must be an endpoint name or a three-part model service name, not a URL.")
-    api = env.get("ROSE_MODEL_API", "auto").strip().lower()
-    if api not in {"auto", "serving", "gateway"}:
-        raise AgentError("configuration", "ROSE_MODEL_API must be auto, serving or gateway.")
-    if api == "auto":
-        api = "gateway" if model.count(".") == 2 else "serving"
+        name = "OPENAI_MODEL" if provider == "openai" else "ROSE_MODEL"
+        raise AgentError("configuration", f"{name} must be a model or endpoint name, not a URL.")
 
     def bounded(name, default, low, high):
         try:
@@ -84,7 +98,7 @@ def model_settings(environ=None) -> ModelSettings | None:
     return ModelSettings(model, api,
                          bounded("ROSE_MAX_OUTPUT_TOKENS", 1536, 128, 4096),
                          bounded("ROSE_MODEL_TIMEOUT_SECONDS", 90, 5, 120),
-                         bounded("ROSE_LLM_COOLDOWN_SECONDS", 5, 0, 300))
+                         bounded("ROSE_LLM_COOLDOWN_SECONDS", 5, 0, 300), provider)
 
 
 def _json(value):
@@ -157,14 +171,26 @@ def prepare_request(ds: Dataset, question: str, selected: list[str], role: str, 
         raise AgentError("context", "The prompt exceeds the application limit. Attach fewer concepts.")
     return {"role": role, "question": question.strip(), "selected": selected, "source": ds.model["source"],
             "context": context, "profile_sha256": _sha(profile), "shared_instructions_sha256": _sha(shared),
-            "model": settings.model, "api": settings.api,
+            "model": settings.model, "api": settings.api, "provider": settings.provider,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "fingerprint": _sha(_json({"role": role, "profile": profile, "shared": shared, "workflow": workflow,
-                                        "user": user, "model": settings.model, "api": settings.api,
+                                        "user": user, "model": settings.model, "api": settings.api, "provider": settings.provider,
                                         "max_tokens": settings.max_tokens}))}
 
 
 def _new_client(settings: ModelSettings):
+    if settings.provider == "openai":
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise AgentError("dependency", "Install the app's requirements.txt and reboot to enable OpenAI model calls.") from None
+        key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not key:
+            raise AgentError("configuration", "Add OPENAI_API_KEY in Streamlit App settings → Secrets, then save and reboot.")
+        # The key stays server-side and is never part of settings or a transcript.
+        # Pin the host so an unrelated OPENAI_BASE_URL cannot redirect credentials.
+        return OpenAI(api_key=key, base_url="https://api.openai.com/v1",
+                      timeout=settings.timeout_seconds, max_retries=0)
     try:
         from databricks_openai import DatabricksOpenAI
     except ImportError:
@@ -174,10 +200,19 @@ def _new_client(settings: ModelSettings):
     return DatabricksOpenAI(use_ai_gateway=settings.api == "gateway", timeout=settings.timeout_seconds, max_retries=0)
 
 
-def _provider_error(exc) -> AgentError:
+def _provider_error(exc, provider="databricks") -> AgentError:
     status = getattr(exc, "status_code", None)
     if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__:
         return AgentError("timeout", "The model request timed out. Try a smaller question or check model availability before retrying.")
+    if provider == "openai":
+        messages = {
+            400: "OpenAI rejected the request format or context size. Choose a model supporting the Responses API or attach fewer concepts.",
+            401: "OpenAI authentication failed. Check OPENAI_API_KEY in Streamlit Secrets, save and reboot. Do not paste the key here.",
+            403: "The OpenAI project cannot access this model. Check project permissions and OPENAI_MODEL in Streamlit Secrets.",
+            404: "The OpenAI model was not found or is unavailable to this project. Check OPENAI_MODEL in Streamlit Secrets.",
+            429: "OpenAI quota or rate limit was reached. Check your API project's billing, credits and usage limits before retrying.",
+        }
+        return AgentError("model-request", messages.get(status, "The OpenAI model request failed. Check API availability and your project's model access, then retry explicitly."))
     messages = {
         400: "The model rejected the request format or context size. Use a chat-completions model, check ROSE_MODEL_API, or attach fewer concepts.",
         401: "Databricks authentication failed. Check the app service principal's automatic OAuth configuration and redeploy.",
@@ -238,27 +273,45 @@ def run_agent(request: dict, settings: ModelSettings, client_factory=None) -> di
     client = None
     try:
         client = (client_factory or _new_client)(settings)
-        response = client.chat.completions.create(model=settings.model, messages=request["messages"],
-                                                   max_tokens=settings.max_tokens, stream=False)
+        if settings.provider == "openai":
+            response = client.responses.create(model=settings.model, input=request["messages"],
+                                               max_output_tokens=settings.max_tokens, store=False)
+        else:
+            response = client.chat.completions.create(model=settings.model, messages=request["messages"],
+                                                       max_tokens=settings.max_tokens, stream=False)
     except AgentError:
         raise
     except Exception as exc:
         LOG.warning("agent_request_failed request_id=%s error_type=%s status=%s", request_id, type(exc).__name__, getattr(exc, "status_code", None))
-        raise _provider_error(exc) from None
+        raise _provider_error(exc, settings.provider) from None
     finally:
         if client is not None:
             try:
                 client.close()
             except Exception:
                 pass
-    choices = getattr(response, "choices", None)
-    message = getattr(choices[0], "message", None) if choices else None
-    text = getattr(message, "content", None)
-    if not isinstance(text, str) or not text.strip():
-        raise AgentError("empty-response", "The model returned no text answer. Check that the resource is a chat model and try again.")
-    result = _interpret(text, request)
     usage = getattr(response, "usage", None)
-    result.update({"kind": "rose-databricks-agent-run", "execution_mode": "databricks-llm-profile",
+    if settings.provider == "openai":
+        text = getattr(response, "output_text", None)
+        status = getattr(response, "status", None)
+        reason = getattr(getattr(response, "incomplete_details", None), "reason", None)
+        finish_reason = "length" if status == "incomplete" and reason == "max_output_tokens" else status
+        token_usage = {"prompt_tokens": getattr(usage, "input_tokens", None),
+                       "completion_tokens": getattr(usage, "output_tokens", None),
+                       "total_tokens": getattr(usage, "total_tokens", None)}
+        if status not in {"completed", "incomplete"}:
+            raise AgentError("empty-response", "OpenAI did not complete the answer. Check model availability and retry explicitly.")
+    else:
+        choices = getattr(response, "choices", None)
+        message = getattr(choices[0], "message", None) if choices else None
+        text = getattr(message, "content", None)
+        finish_reason = getattr(choices[0], "finish_reason", None) if choices else None
+        token_usage = {k: getattr(usage, k, None) for k in ("prompt_tokens", "completion_tokens", "total_tokens")}
+    if not isinstance(text, str) or not text.strip():
+        raise AgentError("empty-response", "The model returned no text answer. It may have declined the request or reached its output limit. Try a smaller question or check model settings.")
+    result = _interpret(text, request)
+    result.update({"kind": f"rose-{settings.provider}-agent-run", "execution_mode": f"{settings.provider}-llm-profile",
+                   "provider": settings.provider, "api": settings.api,
                    "live_copilot": False, "agent": request["role"], "model": settings.model,
                    "source": request["source"], "question": request["question"],
                    "request_id": request_id, "provider_response_id": getattr(response, "id", None),
@@ -266,10 +319,11 @@ def run_agent(request: dict, settings: ModelSettings, client_factory=None) -> di
                    "duration_seconds": round(time.monotonic() - started, 3),
                    "profile_path": AGENTS[request["role"]], "profile_sha256": request["profile_sha256"],
                    "shared_instructions_sha256": request["shared_instructions_sha256"], "fingerprint": request["fingerprint"],
-                   "finish_reason": getattr(choices[0], "finish_reason", None),
-                   "usage": {k: getattr(usage, k, None) for k in ("prompt_tokens", "completion_tokens", "total_tokens")},
+                   "finish_reason": finish_reason, "usage": token_usage,
                    "context": request["context"], "raw_response": text})
     if result["finish_reason"] == "length":
         result["warnings"].append("The answer reached the output-token limit and may be incomplete.")
+    elif settings.provider == "openai" and status == "incomplete":
+        result["warnings"].append("OpenAI marked this answer incomplete; review it before use.")
     LOG.info("agent_request_completed request_id=%s agent=%s duration=%s", request_id, request["role"], result["duration_seconds"])
     return result

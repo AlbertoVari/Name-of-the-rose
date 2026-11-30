@@ -32,6 +32,54 @@ class AgentRuntimeTests(unittest.TestCase):
                     {"ROSE_MODEL": "a", "ROSE_MODEL_TIMEOUT_SECONDS": "secret"}):
             with self.assertRaises(AgentError): model_settings(env)
 
+    def test_openai_selection_defaults_and_databricks_precedence(self):
+        config = model_settings({"OPENAI_API_KEY": "test-only-secret"})
+        self.assertEqual(("openai", "responses", "gpt-4.1-mini"), (config.provider, config.api, config.model))
+        self.assertNotIn("test-only-secret", repr(config))
+        both = {"OPENAI_API_KEY": "test-only-secret", "ROSE_MODEL": "db-model", "OPENAI_MODEL": "custom-model"}
+        self.assertEqual("databricks", model_settings(both).provider)
+        self.assertEqual("custom-model", model_settings({**both, "ROSE_PROVIDER": "openai"}).model)
+        for env in ({"ROSE_PROVIDER": "other"}, {"ROSE_PROVIDER": "openai"},
+                    {"OPENAI_MODEL": "gpt-4.1-mini"},
+                    {"OPENAI_API_KEY": "test-only-secret", "OPENAI_MODEL": "https://outside.example"}):
+            with self.assertRaises(AgentError): model_settings(env)
+
+    def test_provider_changes_hide_a_previous_answer(self):
+        ds = load_dataset("carddemo")
+        one = prepare_request(ds, "Explain Account", ["carddemo.Account"], "Eric", ModelSettings("same-model"))
+        two = prepare_request(ds, "Explain Account", ["carddemo.Account"], "Eric", ModelSettings("same-model", provider="openai"))
+        self.assertNotEqual(one["fingerprint"], two["fingerprint"])
+
+    def test_openai_responses_are_bounded_stateless_and_normalize_usage(self):
+        ds = load_dataset("carddemo")
+        settings = ModelSettings("gpt-4.1-mini", "responses", provider="openai")
+        req = prepare_request(ds, "Explain Account", ["carddemo.Account"], "Eric", settings)
+        client = Mock()
+        client.responses.create.return_value = NS(id="resp-test", status="incomplete", incomplete_details=NS(reason="max_output_tokens"),
+            output_text=json.dumps({"answer": "Account evidence", "claims": [], "evidence_refs": ["carddemo.Account"]}),
+            usage=NS(input_tokens=200, output_tokens=40, total_tokens=240))
+        result = run_agent(req, settings, lambda _: client)
+        client.responses.create.assert_called_once_with(model="gpt-4.1-mini", input=req["messages"], max_output_tokens=1536, store=False)
+        client.chat.completions.create.assert_not_called()
+        self.assertEqual("openai-llm-profile", result["execution_mode"])
+        self.assertEqual("length", result["finish_reason"])
+        self.assertEqual({"prompt_tokens": 200, "completion_tokens": 40, "total_tokens": 240}, result["usage"])
+        self.assertTrue(any("output-token limit" in w for w in result["warnings"]))
+        for text, status in (("", "completed"), ("", "failed")):
+            client.responses.create.return_value = NS(output_text=text, status=status)
+            with self.assertRaises(AgentError): run_agent(req, settings, lambda _: client)
+
+    def test_openai_errors_are_sanitized_and_not_retried(self):
+        req, _ = self.request()
+        settings = ModelSettings("gpt-4.1-mini", "responses", provider="openai")
+        for status, expected in ((401, "OPENAI_API_KEY"), (403, "permissions"), (404, "not found"), (429, "billing"), (500, "failed")):
+            client = Mock(); error = RuntimeError("SECRET provider-body"); error.status_code = status
+            client.responses.create.side_effect = error
+            with self.assertRaises(AgentError) as caught: run_agent(req, settings, lambda _: client)
+            self.assertIn(expected, str(caught.exception))
+            self.assertNotIn("SECRET", str(caught.exception))
+            client.responses.create.assert_called_once(); client.close.assert_called_once()
+
     def test_every_profile_is_loaded_exactly_into_a_bounded_read_only_prompt(self):
         for key in ("carddemo", "vault"):
             for role in AGENTS:

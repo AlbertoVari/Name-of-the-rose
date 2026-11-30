@@ -1,5 +1,16 @@
 # Release notes
 
+## Unreleased — OpenAI answers on Streamlit Cloud
+
+- Add direct OpenAI Responses API execution for all six repository profiles,
+  configured with root-level Streamlit Secrets. Keep Databricks authentication
+  and existing model bindings available.
+- Show provider-specific setup, usage and errors; keep API keys server-side and
+  out of prompts, model settings and downloads. Disable SDK retries and request
+  `store=false` for OpenAI responses.
+- Cover provider selection, Streamlit secret loading, real SDK HTTP transport,
+  error/empty responses and explicit UI submission without live credentials.
+
 ## Unreleased — Databricks agent execution
 
 - Run the selected repository agent profile on a configurable Databricks chat

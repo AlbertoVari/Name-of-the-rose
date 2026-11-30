@@ -1,4 +1,4 @@
-"""Streamlit semantic explorer, designed for Databricks Apps."""
+"""Streamlit semantic explorer for Databricks Apps and Community Cloud."""
 from __future__ import annotations
 
 import json
@@ -228,9 +228,21 @@ def runtime(ds):
             st.write("• " + item)
 
 
+def configured_model():
+    # Loading root-level Streamlit Secrets exports them to the server environment.
+    # Keep credentials out of ModelSettings, session state and download records.
+    try:
+        st.secrets.get("ROSE_PROVIDER")
+    except FileNotFoundError:
+        pass  # Databricks and local environment-only deployments need no file.
+    except Exception:
+        raise AgentError("configuration", "Streamlit Secrets could not be loaded. Check their TOML format in App settings → Secrets, save and reboot.") from None
+    return model_settings()
+
+
 def copilot(ds):
     st.title("Copilot workspace")
-    st.write("Ask a repository agent using your Databricks model and source-linked ontology evidence.")
+    st.write("Ask a repository agent using your configured model and source-linked ontology evidence.")
     role = st.selectbox("Agent profile", list(AGENTS), index=1, key="agent_role")
     objects = {o["id"]: o for o in ds.model["objects"]}
     selected = st.multiselect("Attach concepts", list(objects), default=list(objects)[:1], format_func=lambda i: objects[i]["label"], key=f"context_{ds.key}")
@@ -238,16 +250,20 @@ def copilot(ds):
     packet = context_packet(ds, question, selected, role)
     settings = request = None
     try:
-        settings = model_settings()
+        settings = configured_model()
         if settings:
-            st.caption(f"Databricks model · {settings.model}")
+            provider = "OpenAI" if settings.provider == "openai" else "Databricks"
+            st.caption(f"{provider} model · {settings.model}")
             request = prepare_request(ds, question, selected, role, settings)
             st.caption(f"{len(request['context']['annotations'])} evidence annotations · {ds.label} · source {ds.model['source']['commit'][:12]}")
-            st.info("Ask selected agent sends this question and the attached evidence to your configured Databricks model. Each click uses model quota. The agent can explain and propose changes; no banking operations or repository tools run here.")
+            st.info(f"Ask selected agent sends this question and the attached evidence to {provider}. Each click uses the configured account's model quota. The agent can explain and propose changes; no banking operations or repository tools run here.")
             with st.expander("Preview model context"):
                 st.json(request["context"])
         else:
-            st.info("Connect a Databricks model to enable agent answers. In the app's Settings → Resources, add a Model with resource key model, grant Can query (endpoint) or Can execute (Unity Gateway), and redeploy. Context downloads remain available.")
+            st.info("Configure a model to enable agent answers. On Streamlit Cloud, add OPENAI_API_KEY and OPENAI_MODEL in App settings → Secrets. On Databricks, add a Model resource with key model, grant Can query (endpoint) or Can execute (Unity Gateway), and redeploy. Context downloads remain available.")
+            with st.expander("Streamlit Cloud setup"):
+                st.write("In your app's settings, save these root-level Secrets with your own API key, then reboot. Keep the key out of GitHub and chat.")
+                st.code('ROSE_PROVIDER = "openai"\nOPENAI_API_KEY = "replace-with-your-api-key"\nOPENAI_MODEL = "gpt-4.1-mini"', language="toml")
     except (AgentError, ValueError) as exc:
         st.warning(str(exc))
     if st.button("Ask selected agent", type="primary", key="ask_agent", disabled=request is None):
@@ -266,7 +282,8 @@ def copilot(ds):
     result = st.session_state.get("agent_result")
     if result and request and result["fingerprint"] == request["fingerprint"]:
         st.subheader(f"{result['agent']} · generated answer")
-        st.caption("Databricks LLM profile invocation · generated analysis requires review · reference IDs are checked, claim correctness is not certified")
+        provider = "OpenAI" if result["provider"] == "openai" else "Databricks"
+        st.caption(f"{provider} LLM profile invocation · generated analysis requires review · reference IDs are checked, claim correctness is not certified")
         # Render the model's prose as text: output cannot inject remote images,
         # HTML or arbitrary hyperlinks into this evidence-focused interface.
         st.text(result["answer"])
