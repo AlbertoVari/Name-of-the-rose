@@ -18,6 +18,14 @@ from rose_app.catalog import load_dataset
 from rose_app.ui import configured_model
 
 
+def transport_client(transport):
+    # Keep a real Client type: OpenAI validates the supplied HTTP client's class.
+    class TestClient(httpx.Client):
+        def __init__(self, **kwargs):
+            super().__init__(transport=transport, **kwargs)
+    return TestClient
+
+
 class DatabricksAdapterTests(unittest.TestCase):
     def invoke(self, model, api, status=200):
         requests = []
@@ -34,11 +42,10 @@ class DatabricksAdapterTests(unittest.TestCase):
         # test token. Production Config() discovers the app's OAuth credentials.
         config = Config(host="https://workspace.example", token="test-only-sdk-token", auth_type="pat")
         transport = httpx.MockTransport(respond)
-        http_client_class = httpx.Client
         ds = load_dataset("carddemo"); settings = ModelSettings(model, api)
         req = prepare_request(ds, "Explain Account", ["carddemo.Account"], "Peter", settings)
         with patch("databricks.sdk.core.Config", return_value=config), \
-             patch("httpx.Client", side_effect=lambda **kwargs: http_client_class(transport=transport, **kwargs)):
+             patch("httpx.Client", transport_client(transport)):
             if status == 200:
                 result = run_agent(req, settings)
                 self.assertEqual("Adapter test response", result["answer"])
@@ -74,9 +81,8 @@ class DatabricksAdapterTests(unittest.TestCase):
         from unittest.mock import Mock
         auth = Mock(side_effect=[{"Authorization": "Bearer first-token"}, {"Authorization": "Bearer refreshed-token"}])
         config = NS(host="https://workspace.example/", authenticate=auth)
-        http_client_class = httpx.Client
         with patch("databricks.sdk.core.Config", return_value=config), \
-             patch("httpx.Client", side_effect=lambda **kwargs: http_client_class(transport=httpx.MockTransport(respond), **kwargs)):
+             patch("httpx.Client", transport_client(httpx.MockTransport(respond))):
             client = _new_client(ModelSettings("example"))
             self.assertEqual(0, client.max_retries)
             self.assertFalse(client._client.follow_redirects)
@@ -93,12 +99,11 @@ class DatabricksAdapterTests(unittest.TestCase):
             with self.subTest(host=host), patch("databricks.sdk.core.Config", return_value=NS(host=host)):
                 with self.assertRaisesRegex(AgentError, "HTTPS workspace host"):
                     _new_client(ModelSettings("example"))
-        http_client_class = httpx.Client
         from unittest.mock import Mock
         respond = Mock()
         config = NS(host="https://workspace.example", authenticate=lambda: {})
         with patch("databricks.sdk.core.Config", return_value=config), \
-             patch("httpx.Client", side_effect=lambda **kwargs: http_client_class(transport=httpx.MockTransport(respond), **kwargs)):
+             patch("httpx.Client", transport_client(httpx.MockTransport(respond))):
             settings = ModelSettings("example")
             req = prepare_request(load_dataset("carddemo"), "Explain Account", ["carddemo.Account"], "Eric", settings)
             with self.assertRaises(AgentError):
