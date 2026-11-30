@@ -1,5 +1,15 @@
 # Release notes
 
+## Unreleased — Databricks package installation timeout
+
+- Replace the broad Databricks OpenAI integration with the standard OpenAI client
+  and core Databricks SDK authentication. Preserve endpoint/Gateway routing,
+  service-principal OAuth, bounded calls and direct OpenAI support on Streamlit.
+- Remove the unused Unity Catalog tools, MCP, MLflow and plotting dependency
+  chain implicated in deployment resolver backtracking and source builds.
+- Install runtime wheels only and add a timed CI resolution check, dependency
+  report and real SDK transport coverage for fresh authentication headers.
+
 ## Unreleased — OpenAI answers on Streamlit Cloud
 
 - Add direct OpenAI Responses API execution for all six repository profiles,
