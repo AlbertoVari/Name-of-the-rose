@@ -1,5 +1,12 @@
 # The Name of the Rose — repository instructions
 
+The repository also ships a Databricks Apps explorer (`app.py`, `rose_app/`).
+Read `docs/databricks-architecture.md` and `docs/databricks-deployment.md` for
+application changes. Keep the UI read-only, preserve dataset/source separation,
+and run package/UI tests. Context preparation is not a live Copilot invocation;
+recorded GnuCOBOL results are not live app execution. Do not put credentials,
+raw source checkouts or banking records in the app source package.
+
 This project is a traceable semantic reading of VAULT-CBS and AWS CardDemo, not
 a replacement core banking system. Select the requested source before reading
 the model. Read `orchestration/workflow.md` before changing a claim.

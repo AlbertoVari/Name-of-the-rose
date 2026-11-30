@@ -7,3 +7,7 @@ __pycache__/
 .runtime-carddemo/
 dist/
 .DS_Store
+.databricks/
+.env
+.env.*
+app-server.log

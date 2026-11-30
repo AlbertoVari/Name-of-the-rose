@@ -1,0 +1,7 @@
+command: ['python', 'launch.py']
+env:
+  - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+    value: 'false'
+health_check:
+  path: /_stcore/health
+  timeout_seconds: 120

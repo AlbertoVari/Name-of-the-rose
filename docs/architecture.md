@@ -1,5 +1,10 @@
 # Architecture and evidence contract
 
+The interactive entry point is now a Databricks Apps/Streamlit explorer. See
+[app architecture](databricks-architecture.md) and
+[deployment](databricks-deployment.md). The evidence tooling described below
+remains the reusable semantic core; no source model was replaced by this UI.
+
 AWS CardDemo has an independent authored dataset at
 `model/carddemo/ontology.json`, its own `source-lock-carddemo.json`, adjacent
 standards crosswalk and four exports under `build/carddemo/`. The
