@@ -18,6 +18,7 @@ CSS = """<style>
 [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3, [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] label { color:#eef4ee; }
+[data-testid="stSidebarCollapseButton"] button { color:#eef4ee; }
 .block-container { padding-top:2.5rem; max-width:1440px; }
 h1,h2,h3 { font-family:Georgia,serif; letter-spacing:-0.035em; color:#153b2d; }
 h1 { font-size:3rem!important; line-height:1.08!important; }
@@ -257,7 +258,7 @@ def export(ds):
 
 
 def main():
-    st.set_page_config(page_title="The Name of the Rose · Comberto", page_icon="🌹", layout="wide")
+    st.set_page_config(page_title="The Name of the Rose · Comberto", page_icon="🌹", layout="wide", initial_sidebar_state="auto")
     st.markdown(CSS, unsafe_allow_html=True)
     with st.sidebar:
         st.markdown('<div class="rose-brand">The Name<br>of the Rose<small>COMBERTO / ONTOLOGY EXPLORER</small></div>', unsafe_allow_html=True)
