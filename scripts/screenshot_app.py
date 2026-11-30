@@ -29,6 +29,11 @@ with sync_playwright() as p:
     expect(page.get_by_test_id("stDataFrame").first).to_be_visible()
     expect(page.get_by_role("heading", name="Observed transaction output", exact=True)).to_be_visible()
     page.screenshot(path=str(args.output / "runtime-desktop.png"), full_page=True)
+    page.get_by_text("Copilot workspace", exact=True).click()
+    expect(page.get_by_role("heading", name="Copilot workspace", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Ask selected agent", exact=True)).to_be_disabled()
+    expect(page.get_by_text("Connect a Databricks model", exact=False)).to_be_visible()
+    page.screenshot(path=str(args.output / "agent-setup-desktop.png"), full_page=True)
     assert not page.locator('[data-testid="stException"]').count(), "Streamlit exception displayed"
     # A fresh narrow session checks the actual mobile entry state, rather than
     # racing the sidebar's responsive transition after a desktop resize.
@@ -45,6 +50,11 @@ with sync_playwright() as p:
     mobile.get_by_role("button", name="Collapse sidebar", exact=True).click()
     expect(mobile.get_by_role("heading", name="Rules & actions", exact=True)).to_be_visible()
     expect(mobile.get_by_test_id("stSidebar")).to_have_attribute("data-collapsed", "true")
+    mobile.get_by_role("button", name="Expand sidebar", exact=True).click()
+    mobile.get_by_text("Copilot workspace", exact=True).click()
+    mobile.get_by_role("button", name="Collapse sidebar", exact=True).click()
+    expect(mobile.get_by_role("heading", name="Copilot workspace", exact=True)).to_be_visible()
+    expect(mobile.get_by_role("button", name="Ask selected agent", exact=True)).to_be_disabled()
     assert not mobile.locator('[data-testid="stException"]').count(), "Mobile Streamlit exception displayed"
     assert not errors, errors
     browser.close()

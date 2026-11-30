@@ -2,6 +2,16 @@ command: ['python', 'launch.py']
 env:
   - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
     value: 'false'
+  - name: ROSE_MODEL
+    valueFrom: model
+  - name: ROSE_MODEL_API
+    value: 'auto'
+  - name: ROSE_MAX_OUTPUT_TOKENS
+    value: '1536'
+  - name: ROSE_MODEL_TIMEOUT_SECONDS
+    value: '90'
+  - name: ROSE_LLM_COOLDOWN_SECONDS
+    value: '5'
 health_check:
   path: /_stcore/health
   timeout_seconds: 120

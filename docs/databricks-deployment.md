@@ -7,13 +7,14 @@ delivery does not create a workspace, app, service principal grant or paid resou
 
 - Python 3.11+ for local application development.
 - An Apps-enabled Databricks workspace and permission to create/manage an app.
-- Databricks CLI; the bundle declares a minimum of 0.250.0 and CI uses 1.28.0
+- Databricks CLI; the bundle declares a minimum of 1.28.0 and CI uses 1.28.0
   for offline schema checking.
 - An authenticated CLI profile or CI service-principal identity. Keep credentials
   outside this repository and the application source package.
 
-The application reads packaged semantic JSON/CSV. It requires no SQL warehouse,
-Unity Catalog grants, model serving endpoint, external API or secret resource.
+The explorer reads packaged semantic JSON/CSV and requires no SQL warehouse.
+Agent answers require an existing Databricks chat model attached with resource
+key `model`. Add this before redeploying: [agent setup](databricks-agents.md).
 Databricks Apps compute itself is subject to your workspace's billing/policies.
 
 ## Workspace-source bundle deployment
@@ -23,10 +24,10 @@ Run from the cloned repository:
 ```sh
 python3 scripts/package_app.py
 databricks auth login --host https://YOUR-WORKSPACE --profile ROSE
-databricks bundle validate -t dev -p ROSE
-databricks bundle deploy -t dev -p ROSE
-databricks bundle run rose -t dev -p ROSE
-databricks bundle summary -t dev -p ROSE
+databricks bundle validate -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle deploy -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle run rose -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle summary -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
 ```
 
 The source directory is `dist/databricks-app`, generated from an explicit
@@ -54,6 +55,8 @@ checks source assets/package hashes before starting Streamlit.
 For an existing app, the Databricks Apps deployment UI can select this Git
 repository and a reviewed branch, tag or exact commit, using the repository root
 as the app source directory. That root includes `app.yaml` and `requirements.txt`.
+Attach a Model resource with key `model` and query/execute permission before
+redeploying. The app resolves its model name from that resource automatically.
 
 **This GitHub repository is private.** Configure the app service principal's
 Git credential using Databricks' supported private-repository setup. GitHub
@@ -73,8 +76,9 @@ download the displayed semantic assets.
 
 No separate login or secret-bearing settings page is implemented. Local
 development binds to `127.0.0.1` via `make app`; do not expose it as an unauthenticated
-public service. LLM/SQL/Unity Catalog integration would require explicit resources,
-permission design and additional testing; it is not claimed by this deployment.
+public service. Agent requests use the app's identity and model quota. They do
+not grant SQL access, repository tools or financial execution. See the
+[agent runtime boundaries](databricks-agents.md).
 
 ## Verification and rollback
 
@@ -86,7 +90,8 @@ regional availability or real cloud permissions.
 
 After deployment, open the app URL reported by Databricks and verify both sources,
 the graph, a pinned source link, a runtime scenario and one download with the
-intended viewer identity. Inspect deployment logs if health checking fails.
+intended viewer identity. Then perform the [live agent acceptance check](databricks-agents.md#verify-the-live-deployment).
+Inspect deployment logs if health checking fails.
 For rollback, redeploy a previously reviewed source revision/package and inspect
 deployment history; preserve the app name and workspace target.
 

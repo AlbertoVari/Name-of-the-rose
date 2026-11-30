@@ -1,2 +1,5 @@
 streamlit==1.67.0
 graphviz==0.21
+databricks-openai==0.19.0
+# The Databricks integration can resolve NumPy 1.x; Arrow 26 requires NumPy 2.
+pyarrow==25.0.1
