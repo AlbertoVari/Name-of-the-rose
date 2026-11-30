@@ -13,6 +13,7 @@ import logging
 import os
 import re
 import time
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from .catalog import AGENTS, Dataset, agent_profile, context_packet, related_links, source_url
@@ -192,12 +193,38 @@ def _new_client(settings: ModelSettings):
         return OpenAI(api_key=key, base_url="https://api.openai.com/v1",
                       timeout=settings.timeout_seconds, max_retries=0)
     try:
-        from databricks_openai import DatabricksOpenAI
+        import httpx
+        from databricks.sdk.core import Config
+        from openai import OpenAI
     except ImportError:
         raise AgentError("dependency", "Install the app's requirements.txt and redeploy to enable Databricks model calls.") from None
-    # Unified Databricks authentication uses the app service principal. Never ask
-    # the browser for a token or attach secrets to the prompt/transcript.
-    return DatabricksOpenAI(use_ai_gateway=settings.api == "gateway", timeout=settings.timeout_seconds, max_retries=0)
+    # Use only the SDK's unified authentication. The broader databricks-openai
+    # package also installs catalog tools, MCP and ML dependencies unused here.
+    config = Config()
+    host = config.host or ""
+    parsed = urlsplit(host)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in {"", "/"}:
+        raise AgentError("configuration", "Databricks authentication requires a valid HTTPS workspace host. Check the app's automatic OAuth configuration.")
+
+    class WorkspaceAuth(httpx.Auth):
+        def auth_flow(self, request):
+            # Ask for fresh headers on each request; the SDK manages OAuth refresh.
+            # Never copy credentials into model settings, prompts or downloads.
+            headers = httpx.Headers(config.authenticate())
+            if not headers.get("Authorization"):
+                raise AgentError("authentication", "Databricks authentication returned no authorization header. Check the app service principal's OAuth configuration.")
+            request.headers.update(headers)
+            yield request
+
+    route = "/ai-gateway/mlflow/v1" if settings.api == "gateway" else "/serving-endpoints"
+    transport = httpx.Client(auth=WorkspaceAuth(), timeout=settings.timeout_seconds, follow_redirects=False)
+    try:
+        # HTTPX auth replaces this non-secret placeholder with SDK credentials.
+        return OpenAI(api_key="databricks", base_url=host.rstrip("/") + route,
+                      http_client=transport, timeout=settings.timeout_seconds, max_retries=0)
+    except Exception:
+        transport.close()
+        raise
 
 
 def _provider_error(exc, provider="databricks") -> AgentError:

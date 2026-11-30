@@ -92,6 +92,34 @@ After deployment, open the app URL reported by Databricks and verify both source
 the graph, a pinned source link, a runtime scenario and one download with the
 intended viewer identity. Then perform the [live agent acceptance check](databricks-agents.md#verify-the-live-deployment).
 Inspect deployment logs if health checking fails.
+
+### Package installation exceeds the startup deadline
+
+If the deployment ends with `App process did not start within 15 minutes`, inspect
+**Logs → Build** before changing the model resource. Repeated messages such as
+`pip is looking at multiple versions`, Unity Catalog/MCP package versions, or
+`contourpy-1.0.1.tar.gz` show dependency resolution/source builds before the app
+process starts. Changing the HTTP health-check timeout cannot shorten this phase.
+
+The startup fix replaces `databricks-openai` with the lightweight core
+`databricks-sdk`, `openai` and `httpx` clients. The model resource key remains
+`model`; authentication still uses the app's own Databricks service principal.
+`requirements.txt` installs binary wheels only, so an unsupported dependency
+fails explicitly instead of compiling during the timed deployment.
+
+1. Deploy the latest `main` from the **repository root**, including its updated
+   `requirements.txt`, `app.yaml` and `launch.py`. A new deployment installs the
+   updated requirements; restarting an old deployment does not update its code.
+2. Keep the attached Model resource key `model` and its query/execute permission.
+3. Confirm Build logs complete package installation, then App logs start Streamlit
+   and `/_stcore/health` succeeds. Submit the live agent test after startup.
+
+If this is a workspace-source deployment, update the source folder or regenerate
+the allowlisted package before deploying. Do not reuse an older generated
+`dist/databricks-app`. If installation still stalls, save the Build logs and
+check package-repository/network access with the workspace administrator. Avoid
+stopping compute until the diagnostic logs have been copied.
+
 For rollback, redeploy a previously reviewed source revision/package and inspect
 deployment history; preserve the app name and workspace target.
 

@@ -21,8 +21,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Resolve runtime wheels without the unused AI tool integrations
+        timeout-minutes: 4
+        run: |
+          mkdir -p dist
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report dist/runtime-dependencies.json -r requirements.txt
+          python scripts/check_app_dependencies.py dist/runtime-dependencies.json
       - name: Install application and test dependencies
-        run: python -m pip install -r requirements-dev.txt
+        timeout-minutes: 4
+        run: python -m pip install --only-binary=:all: -r requirements-dev.txt
       - name: Check installed dependency and table-runtime compatibility
         run: |
           python -m pip check
@@ -78,5 +85,6 @@ jobs:
             dist/databricks-app
             dist/screenshots
             dist/app-server.log
+            dist/runtime-dependencies.json
           include-hidden-files: true
           if-no-files-found: warn

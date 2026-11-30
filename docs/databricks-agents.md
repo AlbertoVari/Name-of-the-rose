@@ -34,7 +34,9 @@ disabled and explains both provider options. Direct OpenAI calls use Streamlit
 Secrets and do not require a Databricks Model resource.
 
 The app uses its automatically provided Databricks service-principal identity
-through `DatabricksOpenAI`. No personal access token or OpenAI API key belongs in
+through the Databricks SDK's unified authentication and the standard OpenAI client.
+The SDK supplies fresh authentication headers for each HTTP request, including
+OAuth refresh when required. No personal access token or OpenAI API key belongs in
 the code, browser, context packet or repository. Access in AI Playground does not
 by itself grant the app service principal permission to use the same model.
 
@@ -143,9 +145,15 @@ HTTP transport, permission/quota failures and actual UI clicks. CI consumes no
 model quota. A real authenticated response in the deployed workspace remains the
 separate live acceptance gate.
 
-The dependency set pins Arrow 25.0.1 because the Databricks integration may
-resolve NumPy 1.x, whereas Arrow 26 requires NumPy 2. CI imports the table runtime
-and checks the installed dependency set before testing the staged app.
+The runtime uses `openai`, `httpx` and the core `databricks-sdk` package. It does
+not install the broader `databricks-openai` integration or its unused Unity
+Catalog tools, MCP, MLflow and plotting dependencies. The Databricks route is
+`/serving-endpoints/chat/completions` or
+`/ai-gateway/mlflow/v1/chat/completions`, with the same model resource and permissions.
+Runtime requirements are pinned and install wheels only. CI resolves the runtime
+from scratch, rejects source builds and the unused integration dependencies,
+imports the table runtime, and tests installed SDK requests before browser QA.
+Arrow remains pinned to the previously tested 25.0.1 release.
 
 The app explains failures: 403 means missing model permission; 404 indicates a
 missing model or incorrect API route; 429 indicates quota/rate limits. A timeout
