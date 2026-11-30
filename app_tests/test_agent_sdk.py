@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import httpx
+import requests
 from openai import OpenAI
 from databricks.sdk.core import Config
 from streamlit import config as streamlit_config
@@ -26,6 +27,23 @@ def transport_client(transport):
     return TestClient
 
 
+class MetadataAdapter(requests.adapters.BaseAdapter):
+    """Keep the SDK's automatic host discovery entirely inside this test."""
+    def send(self, request, **kwargs):
+        if not request.url.endswith("/.well-known/databricks-config"):
+            raise AssertionError("Unexpected SDK metadata request")
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"{}"
+        response.headers["Content-Type"] = "application/json"
+        response.request = request
+        response.url = request.url
+        return response
+
+    def close(self):
+        pass
+
+
 class DatabricksAdapterTests(unittest.TestCase):
     def invoke(self, model, api, status=200):
         requests = []
@@ -40,7 +58,8 @@ class DatabricksAdapterTests(unittest.TestCase):
 
         # Exercise the real SDK's public authentication API with a non-secret
         # test token. Production Config() discovers the app's OAuth credentials.
-        config = Config(host="https://workspace.example", token="test-only-sdk-token", auth_type="pat")
+        config = Config(host="https://workspace.example", token="test-only-sdk-token", auth_type="pat",
+                        http_adapter=MetadataAdapter(), http_timeout_seconds=2, retry_timeout_seconds=1)
         transport = httpx.MockTransport(respond)
         ds = load_dataset("carddemo"); settings = ModelSettings(model, api)
         req = prepare_request(ds, "Explain Account", ["carddemo.Account"], "Peter", settings)
@@ -81,9 +100,10 @@ class DatabricksAdapterTests(unittest.TestCase):
         from unittest.mock import Mock
         auth = Mock(side_effect=[{"Authorization": "Bearer first-token"}, {"Authorization": "Bearer refreshed-token"}])
         config = NS(host="https://workspace.example/", authenticate=auth)
-        with patch("databricks.sdk.core.Config", return_value=config), \
+        with patch("databricks.sdk.core.Config", return_value=config) as config_factory, \
              patch("httpx.Client", transport_client(httpx.MockTransport(respond))):
             client = _new_client(ModelSettings("example"))
+            config_factory.assert_called_once_with(http_timeout_seconds=10, retry_timeout_seconds=1)
             self.assertEqual(0, client.max_retries)
             self.assertFalse(client._client.follow_redirects)
             try:

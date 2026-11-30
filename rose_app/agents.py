@@ -200,7 +200,8 @@ def _new_client(settings: ModelSettings):
         raise AgentError("dependency", "Install the app's requirements.txt and redeploy to enable Databricks model calls.") from None
     # Use only the SDK's unified authentication. The broader databricks-openai
     # package also installs catalog tools, MCP and ML dependencies unused here.
-    config = Config()
+    # Metadata discovery should not use the SDK's multi-minute default retries.
+    config = Config(http_timeout_seconds=min(10, settings.timeout_seconds), retry_timeout_seconds=1)
     host = config.host or ""
     parsed = urlsplit(host)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in {"", "/"}:
