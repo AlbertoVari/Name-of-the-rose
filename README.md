@@ -8,6 +8,8 @@ and review recorded GnuCOBOL findings from a browser.
 
 The project runs as a **Streamlit Databricks App**. Its Python CLI, six Copilot
 profiles, source locks and batch characterization remain available.
+The Copilot workspace can run the selected repository profile on a configured
+Databricks LLM and return a source-linked answer.
 
 ## Run locally
 
@@ -33,15 +35,22 @@ With an authenticated Databricks CLI and an Apps-enabled workspace:
 ```sh
 make app-package
 databricks auth login --host https://YOUR-WORKSPACE --profile ROSE
-databricks bundle validate -t dev -p ROSE
-databricks bundle deploy -t dev -p ROSE
-databricks bundle run rose -t dev -p ROSE
-databricks bundle summary -t dev -p ROSE
+databricks bundle validate -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle deploy -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle run rose -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
+databricks bundle summary -t dev -p ROSE --var model_name=CATALOG.SCHEMA.MODEL_SERVICE
 ```
 
 `app.yaml` starts `launch.py`, which uses the Databricks-assigned port. A health
 check waits for Streamlit's HTTP endpoint. The bundle does not create SQL
-warehouses, model endpoints or storage services.
+warehouses, model endpoints or storage services. It binds an existing Unity
+Gateway chat model service named by `model_name`.
+
+**For an existing app deployed from Git:** add a Model in **Settings → Resources**
+with resource key **`model`**, choose **Can execute** (Unity Gateway) or
+**Can query** (Serving Endpoint), and redeploy `main`. Use **Ask selected agent**
+to run your chosen profile. See [agent setup](docs/databricks-agents.md) for
+permissions, configurable limits and a live test.
 
 See the [deployment guide](docs/databricks-deployment.md) for prerequisites,
 production naming, direct Git deployment for this private repository,
@@ -57,11 +66,15 @@ permissions and rollback. Repository CI does not create cloud resources.
 | Rules & actions | Guards, expressions, source steps and failure paths |
 | Institutional alignment | Proposed mappings, gaps and required evidence |
 | Runtime evidence | Recorded synthetic GnuCOBOL runs and observed records |
-| Copilot workspace | Prepare source-linked context for the six repository profiles |
+| Copilot workspace | Run a selected profile on a Databricks model, review evidence and download run records |
 | Downloads | Ontology JSON/JSON-LD, mappings, source lock, crosswalk and runtime evidence |
 
-The Copilot workspace prepares context; it does not invoke an LLM. Runtime
-evidence displays recorded executions; the web app does not run banking actions.
+Agent requests load the selected `.github/agents/*.agent.md` instructions and
+bounded ontology evidence, then make one explicit Databricks model call using
+the app's identity and quota. No GitHub Copilot session, shell, repository editing
+or multi-agent delegation runs in this host. Without a configured model, context
+downloads and the explorer remain available. Runtime evidence displays recorded
+executions; the web app does not run banking actions.
 
 ## Reviewed datasets
 

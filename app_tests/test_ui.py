@@ -2,6 +2,9 @@
 import os
 from pathlib import Path
 import unittest
+import json
+from types import SimpleNamespace as NS
+from unittest.mock import Mock, patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -48,6 +51,51 @@ class ExplorerUITests(unittest.TestCase):
         self.assertEqual("Rules & actions", app.radio(key="section").value)
         self.assertEqual("posting_order", app.text_input(key="rule_search").value)
         self.assertFalse(app.exception)
+
+    def test_agent_setup_state_disables_network_execution(self):
+        with patch.dict(os.environ, {"ROSE_MODEL": ""}):
+            app = self.app()
+            app.radio(key="section").set_value("Copilot workspace").run()
+            self.assertTrue(app.button(key="ask_agent").disabled)
+            self.assertTrue(any("Connect a Databricks model" in x.value for x in app.info))
+
+    def test_selected_profile_runs_once_and_rerenders_do_not_reinvoke_it(self):
+        client = Mock()
+        payload = {"answer": "Eric reviewed the supplied account evidence.", "claims": [], "evidence_refs": ["carddemo.Account"], "unknowns": []}
+        client.chat.completions.create.return_value = NS(id="ui-response", choices=[NS(message=NS(content=json.dumps(payload)), finish_reason="stop")], usage=None)
+        with patch.dict(os.environ, {"ROSE_MODEL": "example-chat", "ROSE_LLM_COOLDOWN_SECONDS": "5"}), \
+             patch("rose_app.agents._new_client", return_value=client):
+            app = self.app()
+            app.radio(key="section").set_value("Copilot workspace").run()
+            app.selectbox(key="agent_role").select("Eric").run()
+            app.text_area(key="agent_question").input("Explain the account").run()
+            client.chat.completions.create.assert_not_called()
+            app.button(key="ask_agent").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("Eric · generated answer" == x.value for x in app.subheader))
+            self.assertTrue(any("Eric reviewed" in x.value for x in app.text))
+            client.chat.completions.create.assert_called_once()
+            self.assertIn("You are Eric", client.chat.completions.create.call_args.kwargs["messages"][0]["content"])
+            app.run()
+            app.button(key="ask_agent").click().run()
+            client.chat.completions.create.assert_called_once()
+            self.assertTrue(any("wait" in w.value for w in app.warning))
+            app.selectbox(key="agent_role").select("Hegel").run()
+            self.assertFalse(any("Eric · generated answer" == x.value for x in app.subheader))
+            app.selectbox(key="source_system").select("vault").run()
+            self.assertFalse(any("generated answer" in x.value for x in app.subheader))
+            client.chat.completions.create.assert_called_once()
+
+    def test_agent_failure_is_actionable_and_not_a_streamlit_exception(self):
+        client = Mock(); error = RuntimeError("SECRET provider body"); error.status_code = 403
+        client.chat.completions.create.side_effect = error
+        with patch.dict(os.environ, {"ROSE_MODEL": "example-chat"}), patch("rose_app.agents._new_client", return_value=client):
+            app = self.app()
+            app.radio(key="section").set_value("Copilot workspace").run()
+            app.button(key="ask_agent").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("cannot query" in x.value for x in app.error))
+            self.assertFalse(any("SECRET" in x.value for x in app.error))
 
 
 if __name__ == "__main__":

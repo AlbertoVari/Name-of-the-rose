@@ -1,11 +1,13 @@
 bundle:
   name: name-of-the-rose
-  databricks_cli_version: '>=0.250.0'
+  databricks_cli_version: '>=1.28.0'
 
 variables:
   app_name:
     description: Unique Databricks app name in the target workspace
     default: name-of-the-rose-dev
+  model_name:
+    description: Existing Unity Gateway chat model service (catalog.schema.model_service); required for this bundle
 
 sync:
   include:
@@ -25,6 +27,12 @@ resources:
       name: ${var.app_name}
       description: Comberto ontology explorer for evidence-linked COBOL banking analysis
       source_code_path: ./dist/databricks-app
+      resources:
+        - name: model
+          uc_securable:
+            securable_full_name: ${var.model_name}
+            securable_type: MODEL_SERVICE
+            permission: EXECUTE
 
 targets:
   dev:

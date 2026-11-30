@@ -1,5 +1,16 @@
 # Release notes
 
+## Unreleased — Databricks agent execution
+
+- Run the selected repository agent profile on a configurable Databricks chat
+  endpoint or Unity Gateway model service using app service-principal authentication.
+- Add explicit submission, bounded evidence retrieval, session-isolated answers,
+  checked citation IDs, safe errors and downloadable model-run records.
+- Bind a Model resource and document permissions, quotas, SDK integration tests
+  and the separate live-workspace acceptance gate.
+- Preserve the read-only runtime: no banking actions, shell/editing tools,
+  recursive delegation or fabricated GitHub Copilot execution.
+
 ## Unreleased — Databricks Apps explorer
 
 - Rewrite the entry experience as a Streamlit app with eight exploration screens

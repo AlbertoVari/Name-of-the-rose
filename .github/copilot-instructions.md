@@ -3,7 +3,10 @@
 The repository also ships a Databricks Apps explorer (`app.py`, `rose_app/`).
 Read `docs/databricks-architecture.md` and `docs/databricks-deployment.md` for
 application changes. Keep the UI read-only, preserve dataset/source separation,
-and run package/UI tests. Context preparation is not a live Copilot invocation;
+and run package/UI tests. The selected profile can run on a configured Databricks
+LLM through `rose_app/agents.py`; read `docs/databricks-agents.md`. This host has
+no tools, writes or delegation. A Databricks LLM profile invocation is not a
+GitHub Copilot session. Context preparation is not a live invocation;
 recorded GnuCOBOL results are not live app execution. Do not put credentials,
 raw source checkouts or banking records in the app source package.
 

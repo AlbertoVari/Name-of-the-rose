@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import time
 import streamlit as st
 
 from .catalog import (AGENTS, DATASETS, agent_profile, context_packet, downloads,
                       graph_dot, load_dataset, property_rows, public_reference,
                       related_links, search, source_url)
+from .agents import AgentError, model_settings, prepare_request, run_agent
 
 SECTIONS = ["Overview", "Concept explorer", "Relationship graph", "Rules & actions",
             "Institutional alignment", "Runtime evidence", "Copilot workspace", "Downloads"]
@@ -228,15 +230,58 @@ def runtime(ds):
 
 def copilot(ds):
     st.title("Copilot workspace")
-    st.write("Prepare an evidence-linked context packet for a repository agent.")
-    role = st.selectbox("Agent profile", list(AGENTS), index=1)
+    st.write("Ask a repository agent using your Databricks model and source-linked ontology evidence.")
+    role = st.selectbox("Agent profile", list(AGENTS), index=1, key="agent_role")
     objects = {o["id"]: o for o in ds.model["objects"]}
     selected = st.multiselect("Attach concepts", list(objects), default=list(objects)[:1], format_func=lambda i: objects[i]["label"], key=f"context_{ds.key}")
-    question = st.text_area("Question", value="Explain the selected concepts, their source rules and the remaining uncertainties.", max_chars=4000)
+    question = st.text_area("Question", value="Explain the selected concepts, their source rules and the remaining uncertainties.", max_chars=4000, key="agent_question")
     packet = context_packet(ds, question, selected, role)
-    st.info("Context prepared locally. No agent, LLM endpoint or Copilot session is invoked by this app.")
-    st.caption(f"{len(packet['annotations'])} attached annotations · {ds.label} · source {ds.model['source']['commit'][:12]}")
-    st.download_button("Download context packet", json.dumps(packet, indent=2), file_name=f"rose-{ds.key}-{role.lower()}-context.json", mime="application/json", type="primary")
+    settings = request = None
+    try:
+        settings = model_settings()
+        if settings:
+            st.caption(f"Databricks model · {settings.model}")
+            request = prepare_request(ds, question, selected, role, settings)
+            st.caption(f"{len(request['context']['annotations'])} evidence annotations · {ds.label} · source {ds.model['source']['commit'][:12]}")
+            st.info("Ask selected agent sends this question and the attached evidence to your configured Databricks model. Each click uses model quota. The agent can explain and propose changes; no banking operations or repository tools run here.")
+        else:
+            st.info("Connect a Databricks model to enable agent answers. In the app's Settings → Resources, add a Model with resource key model, grant Can query (endpoint) or Can execute (Unity Gateway), and redeploy. Context downloads remain available.")
+    except (AgentError, ValueError) as exc:
+        st.warning(str(exc))
+    if st.button("Ask selected agent", type="primary", key="ask_agent", disabled=request is None):
+        now = time.monotonic()
+        last = st.session_state.get("agent_last_attempt")
+        if last is not None and now - last < settings.cooldown_seconds:
+            st.warning("Please wait a few seconds before sending another model request.")
+        else:
+            st.session_state["agent_last_attempt"] = now
+            st.session_state.pop("agent_result", None)
+            try:
+                with st.spinner(f"{role} is reviewing the supplied evidence…"):
+                    st.session_state["agent_result"] = run_agent(request, settings)
+            except AgentError as exc:
+                st.error(str(exc))
+    result = st.session_state.get("agent_result")
+    if result and request and result["fingerprint"] == request["fingerprint"]:
+        st.subheader(f"{result['agent']} · generated answer")
+        st.caption("Databricks LLM profile invocation · generated analysis requires review · reference IDs are checked, claim correctness is not certified")
+        # Render the model's prose as text: output cannot inject remote images,
+        # HTML or arbitrary hyperlinks into this evidence-focused interface.
+        st.text(result["answer"])
+        for warning in result["warnings"]:
+            st.warning(warning)
+        if result["valid_evidence_refs"]:
+            st.markdown("**Referenced evidence**")
+            for identifier in result["valid_evidence_refs"]:
+                with st.expander(ds.by_id[identifier]["label"] + " · " + identifier):
+                    st.write(ds.by_id[identifier]["description"])
+                    evidence(ds, ds.by_id[identifier]["evidence"], "agent_" + identifier)
+        st.download_button("Download agent run", json.dumps(result, indent=2), file_name=f"rose-{ds.key}-{role.lower()}-agent-run.json", mime="application/json", key="download_agent_run")
+        with st.expander("Run details and structured response"):
+            st.json({k: v for k, v in result.items() if k not in {"context", "raw_response", "answer"}})
+    elif result:
+        st.caption("The previous answer is hidden because the agent, question, model or source context changed. Ask again to generate a matching answer.")
+    st.download_button("Download context packet", json.dumps(packet, indent=2), file_name=f"rose-{ds.key}-{role.lower()}-context.json", mime="application/json")
     with st.expander("Preview the packet"):
         st.json(packet)
     with st.expander(f"{role} repository instructions"):

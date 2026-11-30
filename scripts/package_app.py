@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def app_files(root: Path) -> list[str]:
     fixed = ["app.py", "launch.py", "app.yaml", "requirements.txt", ".streamlit/config.toml", "LICENSE", "NOTICE.md",
              "source-lock.json", "source-lock-carddemo.json", "docs/carddemo-runtime-evidence.json",
+             ".github/copilot-instructions.md", "orchestration/workflow.md",
              "build/ontology.jsonld", "build/mappings.csv", "build/carddemo/ontology.jsonld",
              "build/carddemo/mappings.csv", "build/carddemo/coverage.json"]
     selected = fixed + [p.relative_to(root).as_posix() for folder, pattern in
