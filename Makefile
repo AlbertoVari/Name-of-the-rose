@@ -2,7 +2,7 @@ PYTHON ?= python3
 SOURCE ?= .upstream
 CARDDEMO_SOURCE ?= .carddemo
 
-.PHONY: test validate build check demo carddemo-check carddemo-runtime
+.PHONY: test validate build check demo carddemo-check carddemo-runtime app app-package app-test
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) -m unittest discover -s orchestration -p 'test_*.py' -v
@@ -28,3 +28,12 @@ carddemo-check:
 
 carddemo-runtime:
 	$(PYTHON) runtime/carddemo/run.py --source $(CARDDEMO_SOURCE) --work .runtime-carddemo --report .runtime-carddemo/report.json
+
+app:
+	$(PYTHON) -m streamlit run app.py --server.address=127.0.0.1
+
+app-package:
+	$(PYTHON) scripts/package_app.py
+
+app-test:
+	$(PYTHON) -m unittest discover -s app_tests -v

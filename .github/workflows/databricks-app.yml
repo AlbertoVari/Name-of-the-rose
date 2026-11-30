@@ -1,0 +1,72 @@
+name: Databricks Apps package and UI checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install application and test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Build the allowlisted source package
+        run: python scripts/package_app.py
+      - name: Test the standalone packaged app
+        run: |
+          cd dist/databricks-app
+          ROSE_APP_TEST_ROOT="$PWD" PYTHONPATH="$PWD" python -m unittest discover -s ../../app_tests -v
+      - name: Install pinned Databricks CLI for offline schema checks
+        uses: databricks/setup-cli@e1dad86b08f6ea07707aea128ec4bfa76af8db55
+        with:
+          version: 'v1.28.0'
+      - name: Check bundle schema without workspace credentials
+        run: |
+          databricks bundle schema > dist/bundle-schema.json
+          python scripts/check_bundle.py --schema dist/bundle-schema.json
+      - name: Install browser for visual QA
+        run: python -m playwright install --with-deps chromium
+      - name: Exercise packaged HTTP app and capture desktop/mobile views
+        run: |
+          cd dist/databricks-app
+          DATABRICKS_APP_PORT=18080 python launch.py > ../app-server.log 2>&1 &
+          rose_app_pid=$!
+          trap 'kill "$rose_app_pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time
+          from urllib.request import urlopen
+          for attempt in range(45):
+              try:
+                  with urlopen('http://127.0.0.1:18080/_stcore/health', timeout=2) as response:
+                      if response.status == 200:
+                          break
+              except OSError:
+                  pass
+              time.sleep(1)
+          else:
+              raise SystemExit('Packaged app did not become healthy')
+          PY
+          cd ../..
+          python scripts/screenshot_app.py --output dist/screenshots
+      - name: Preserve app package and visual QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: databricks-app-source-and-qa
+          path: |
+            dist/databricks-app
+            dist/screenshots
+            dist/app-server.log
+          include-hidden-files: true
+          if-no-files-found: warn
