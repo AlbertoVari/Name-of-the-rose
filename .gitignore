@@ -11,3 +11,4 @@ dist/
 .env
 .env.*
 app-server.log
+.streamlit/secrets.toml

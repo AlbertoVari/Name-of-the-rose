@@ -48,6 +48,7 @@ class AppCatalogTests(unittest.TestCase):
             names = {f["path"] for f in manifest["files"]}
             self.assertFalse(any(n.startswith(("runtime/", "tests/", ".carddemo/", ".upstream/")) for n in names))
             self.assertNotIn(".env", names)
+            self.assertNotIn(".streamlit/secrets.toml", names)
             self.assertIn(".streamlit/config.toml", names)
             verify_package(output)
             for key in ("carddemo", "vault"):

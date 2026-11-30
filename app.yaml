@@ -1,5 +1,7 @@
 command: ['python', 'launch.py']
 env:
+  - name: ROSE_PROVIDER
+    value: databricks
   - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
     value: 'false'
   - name: ROSE_MODEL

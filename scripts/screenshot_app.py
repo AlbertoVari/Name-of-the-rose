@@ -32,7 +32,7 @@ with sync_playwright() as p:
     page.get_by_text("Copilot workspace", exact=True).click()
     expect(page.get_by_role("heading", name="Copilot workspace", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Ask selected agent", exact=True)).to_be_disabled()
-    expect(page.get_by_text("Connect a Databricks model", exact=False)).to_be_visible()
+    expect(page.get_by_text("Configure a model to enable agent answers.", exact=False)).to_be_visible()
     page.screenshot(path=str(args.output / "agent-setup-desktop.png"), full_page=True)
     assert not page.locator('[data-testid="stException"]').count(), "Streamlit exception displayed"
     # A fresh narrow session checks the actual mobile entry state, rather than

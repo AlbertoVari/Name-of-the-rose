@@ -1,4 +1,4 @@
-# The Name of the Rose · Databricks App
+# The Name of the Rose · Comberto App
 
 **Comberto's interactive explorer for the meaning expressed in COBOL banking code.**
 
@@ -6,10 +6,10 @@ Browse domain concepts, source fields, relationships, business rules and actions
 Follow annotations to pinned COBOL evidence, inspect institutional alignment gaps
 and review recorded GnuCOBOL findings from a browser.
 
-The project runs as a **Streamlit Databricks App**. Its Python CLI, six Copilot
+The project runs on **Streamlit Community Cloud or Databricks Apps**. Its Python CLI, six Copilot
 profiles, source locks and batch characterization remain available.
 The Copilot workspace can run the selected repository profile on a configured
-Databricks LLM and return a source-linked answer.
+Databricks LLM or the OpenAI API and return a source-linked answer.
 
 ## Run locally
 
@@ -27,6 +27,24 @@ make app
 Open the URL printed by Streamlit. The reviewed assets are bundled in the
 repository. Browsing needs no SQL warehouse, model endpoint, API key,
 upstream-source download or COBOL compiler.
+
+## Deploy to Streamlit Community Cloud with OpenAI
+
+Connect this repository, branch **main**, entrypoint **app.py**, Python **3.11**.
+In **App settings → Secrets**, save the following root-level TOML with your own
+API key, then reboot the app:
+
+```toml
+ROSE_PROVIDER = "openai"
+OPENAI_API_KEY = "replace-with-your-api-key"
+OPENAI_MODEL = "gpt-4.1-mini"
+```
+
+Keep the key out of GitHub and chat. Open **Copilot workspace**, select a profile
+and concepts, and click **Ask selected agent**. Existing Streamlit apps receive
+updates from `main`; reboot if the old setup message remains. See the
+[Streamlit deployment guide](docs/streamlit-deployment.md) for updates, testing,
+quotas and troubleshooting. Databricks resources are not needed for this route.
 
 ## Deploy to Databricks Apps
 
@@ -66,12 +84,12 @@ permissions and rollback. Repository CI does not create cloud resources.
 | Rules & actions | Guards, expressions, source steps and failure paths |
 | Institutional alignment | Proposed mappings, gaps and required evidence |
 | Runtime evidence | Recorded synthetic GnuCOBOL runs and observed records |
-| Copilot workspace | Run a selected profile on a Databricks model, review evidence and download run records |
+| Copilot workspace | Run a selected profile on OpenAI or Databricks, review evidence and download run records |
 | Downloads | Ontology JSON/JSON-LD, mappings, source lock, crosswalk and runtime evidence |
 
 Agent requests load the selected `.github/agents/*.agent.md` instructions and
-bounded ontology evidence, then make one explicit Databricks model call using
-the app's identity and quota. No GitHub Copilot session, shell, repository editing
+bounded ontology evidence, then make one explicit model call using
+the configured provider's credentials and quota. No GitHub Copilot session, shell, repository editing
 or multi-agent delegation runs in this host. Without a configured model, context
 downloads and the explorer remain available. Runtime evidence displays recorded
 executions; the web app does not run banking actions.
